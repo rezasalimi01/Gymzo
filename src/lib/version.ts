@@ -14,7 +14,7 @@ export interface VersionManifest {
 }
 
 export const APP_VERSION: string =
-  typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '0.0.31';
+  typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '0.0.32';
 
 /**
  * Fallback metadata for the bundled version when offline or before fetching version.json.
@@ -22,13 +22,13 @@ export const APP_VERSION: string =
 export const BUNDLED_VERSION_INFO: VersionManifest = {
   version: APP_VERSION,
   releasedAt: '۱۴۰۵/۱۰/۱۱',
-  title: 'تثبیت ارتفاع روزهای تمرین و رفع برش سایه',
+  title: 'رفع کامل پرش نوار روزها و تنظیم فاصله‌ی بالا در آیفون',
   releaseUrl: 'https://github.com/rezasalimi01/Gymzo/releases',
   notes: [
-    { type: 'fix', text: 'رفع بریدگی پایین نوار روزهای تمرین تا سایه‌ی درخشان کپسول فعال کامل دیده شود' },
-    { type: 'fix', text: 'ثابت ماندن ارتفاع کارت روز و حذف پرش عمودی و جانبی هنگام تعویض بین روزهای تمرین' },
-    { type: 'improved', text: 'افزودن انیمیشن لغزشی روی دکمه‌های گام پرش (۵ و ۱۰ ثانیه) داخل منوی شیشه‌ای پلیر' },
-    { type: 'improved', text: 'هماهنگی بیشتر فاصله‌ی بالای صفحه و مرکز‌سازی افقی نوار روزها بدون اثر روی اسکرول عمودی' },
+    { type: 'fix', text: 'جداسازی ماسک محوشدگی از ظرف اسکرول نوار روزها و افزودن layoutScroll برای حذف پرش و باگ لمس در آیفون' },
+    { type: 'fix', text: 'باز شدن اولین حرکت اصلی هر روز در همان فریم اول بدون پرش ارتفاع و حذف تداخل layout="position"' },
+    { type: 'fix', text: 'اصلاح فاصله‌ی بالای صفحه روی آیفون‌های Dynamic Island (مطابق استاندارد نیتیو iOS)' },
+    { type: 'improved', text: 'اسکرول هوشمند نوار روزها فقط در صورت لبه‌دار بودن دکمه‌ی انتخاب‌شده و لغزش نرم‌تر کپسول فعال' },
   ],
 };
 

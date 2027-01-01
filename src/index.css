@@ -516,7 +516,7 @@ input[type="password"] {
 /* Safe area utilities (inside @layer components so responsive Tailwind utilities like lg:pt-8 / lg:pb-10 win) */
 @layer components {
   .pt-safe {
-    padding-top: calc(env(safe-area-inset-top, 0px) + 18px);
+    padding-top: max(env(safe-area-inset-top, 0px), 14px);
   }
 
   .pt-safe-pill {
@@ -533,7 +533,7 @@ input[type="password"] {
 }
 
 .top-status-scrim {
-  height: calc(env(safe-area-inset-top, 0px) + 16px);
+  height: calc(env(safe-area-inset-top, 0px) + 8px);
   background: linear-gradient(
     to bottom,
     color-mix(in srgb, var(--bg) 90%, transparent) 0%,

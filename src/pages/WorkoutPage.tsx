@@ -77,11 +77,29 @@ export function WorkoutPage() {
   const sessionId = `${todayIso}_${currentDay.id}`;
   const session = data.sessions[sessionId];
 
-  const [expandedId, setExpandedId] = useState<string | null>(
-    () => currentDay.exercises.find((e) => e.sectionCategory === 'main')?.id ?? currentDay.exercises[0]?.id ?? null,
-  );
+  // Per-day expanded state so each day renders on frame 1 with its main exercise already open (zero height explosion!)
+  const [expandedByDay, setExpandedByDay] = useState<Record<string, string | null>>(() => {
+    const initial: Record<string, string | null> = {};
+    for (const d of data.program.days) {
+      initial[d.id] =
+        d.exercises.find((e) => e.sectionCategory === 'main')?.id ?? d.exercises[0]?.id ?? null;
+    }
+    return initial;
+  });
+
+  const defaultExpandedForCurrent =
+    currentDay.exercises.find((e) => e.sectionCategory === 'main')?.id ??
+    currentDay.exercises[0]?.id ??
+    null;
+  const expandedId =
+    currentDay.id in expandedByDay ? expandedByDay[currentDay.id] : defaultExpandedForCurrent;
+
+  const setExpandedId = (nextId: string | null) => {
+    setExpandedByDay((prev) => ({ ...prev, [currentDay.id]: nextId }));
+  };
 
   const prevDayNumberRef = useRef(currentDay.dayNumber);
+  const fadeWrapperRef = useRef<HTMLDivElement>(null);
   const dayStripRef = useRef<HTMLDivElement>(null);
   const dayButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const daySlideDir =
@@ -91,18 +109,19 @@ export function WorkoutPage() {
         ? 1
         : 0;
 
-  // Sync dynamic left/right feathered fade edges based on actual RTL overflow & scroll position
+  // Sync dynamic left/right feathered fade edges on the NON-scrolling outer wrapper (iOS Safari safe!)
   useEffect(() => {
     const el = dayStripRef.current;
-    if (!el) return;
+    const wrapper = fadeWrapperRef.current;
+    if (!el || !wrapper) return;
 
     const syncFades = () => {
       const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
       const hasOverflow = maxScroll > 2;
       const absScroll = Math.abs(el.scrollLeft);
       // In RTL, start (right) has scrollLeft = 0 and end (left) grows in |scrollLeft|
-      el.dataset.fadeRight = hasOverflow && absScroll > 4 ? 'true' : 'false';
-      el.dataset.fadeLeft = hasOverflow && absScroll < maxScroll - 4 ? 'true' : 'false';
+      wrapper.dataset.fadeRight = hasOverflow && absScroll > 4 ? 'true' : 'false';
+      wrapper.dataset.fadeLeft = hasOverflow && absScroll < maxScroll - 4 ? 'true' : 'false';
     };
 
     syncFades();
@@ -118,27 +137,23 @@ export function WorkoutPage() {
     };
   }, [data.program.days.length]);
 
-  // Reset vertical scroll to top & horizontally center active day pill without disturbing window.scrollY
+  // Only nudge the horizontal strip if the selected pill is partially clipped near an edge (never jumps visible taps!)
   useEffect(() => {
     prevDayNumberRef.current = currentDay.dayNumber;
-    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-    document.documentElement.scrollTop = 0;
-    document.body.scrollTop = 0;
 
     const strip = dayStripRef.current;
     const btn = dayButtonRefs.current[currentDay.id];
-    if (strip && btn && strip.scrollWidth > strip.clientWidth) {
-      const stripRect = strip.getBoundingClientRect();
-      const btnRect = btn.getBoundingClientRect();
-      const delta = btnRect.left + btnRect.width / 2 - (stripRect.left + stripRect.width / 2);
-      strip.scrollBy({ left: delta, behavior: 'smooth' });
-    }
+    if (!strip || !btn || strip.scrollWidth <= strip.clientWidth) return;
 
-    setExpandedId(
-      currentDay.exercises.find((e) => e.sectionCategory === 'main')?.id ??
-        currentDay.exercises[0]?.id ??
-        null,
-    );
+    const stripRect = strip.getBoundingClientRect();
+    const btnRect = btn.getBoundingClientRect();
+    const edgeMargin = 20;
+
+    if (btnRect.left < stripRect.left + edgeMargin) {
+      strip.scrollBy({ left: btnRect.left - (stripRect.left + edgeMargin), behavior: 'smooth' });
+    } else if (btnRect.right > stripRect.right - edgeMargin) {
+      strip.scrollBy({ left: btnRect.right - (stripRect.right - edgeMargin), behavior: 'smooth' });
+    }
   }, [currentDay.dayNumber, currentDay.id]);
 
   const sections = useMemo(() => {
@@ -176,51 +191,62 @@ export function WorkoutPage() {
         }
       />
 
-      {/* Scrollable Day Switcher Strip (extra vertical space prevents bottom glow shadow clipping) */}
+      {/* Feathered mask on OUTER non-scrolling wrapper; layoutScroll on INNER scroller (iOS Safari bug-free!) */}
       <div
-        ref={dayStripRef}
+        ref={fadeWrapperRef}
         data-fade-left="false"
         data-fade-right="false"
-        className="day-strip-fade no-scrollbar -mx-1 -mt-1 mb-1 flex gap-2 overflow-x-auto px-2 pt-2 pb-4"
+        className="day-strip-fade -mx-1 mb-2.5"
       >
-        {data.program.days.map((d) => {
-          const active = d.id === currentDay.id;
-          const dSess = data.sessions[`${todayIso}_${d.id}`];
-          return (
-            <button
-              key={d.id}
-              ref={(el) => {
-                dayButtonRefs.current[d.id] = el;
-              }}
-              type="button"
-              onClick={() => {
-                if (d.id === currentDay.id) {
-                  window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
-                  return;
-                }
-                navigate(`/workout/${d.id}`, { replace: true });
-              }}
-              className="relative shrink-0 rounded-full border px-4 py-2 text-xs font-bold transition-colors active:scale-95"
-              style={{
-                background: active ? 'transparent' : 'var(--surface-input)',
-                borderColor: active ? 'transparent' : 'var(--line)',
-                color: active ? 'var(--on-accent)' : 'var(--text-2)',
-              }}
-            >
-              {active && (
-                <motion.span
-                  layoutId="workout-day-pill"
-                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                  className="accent-glow-btn absolute inset-0 rounded-full"
-                />
-              )}
-              <span className="num relative z-10 inline-flex items-center gap-1.5">
-                {dSess?.completed && <CheckCircle2 className="h-3.5 w-3.5" />}
-                روز {d.dayNumber}
-              </span>
-            </button>
-          );
-        })}
+        <motion.div
+          ref={dayStripRef}
+          layoutScroll
+          className="no-scrollbar flex gap-2 overflow-x-auto px-2 pt-1 pb-2.5"
+          style={{ touchAction: 'pan-x' }}
+        >
+          {data.program.days.map((d) => {
+            const active = d.id === currentDay.id;
+            const dSess = data.sessions[`${todayIso}_${d.id}`];
+            return (
+              <button
+                key={d.id}
+                ref={(el) => {
+                  dayButtonRefs.current[d.id] = el;
+                }}
+                type="button"
+                onClick={() => {
+                  if (d.id === currentDay.id) {
+                    window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+                    return;
+                  }
+                  navigate(`/workout/${d.id}`, { replace: true });
+                }}
+                className="relative shrink-0 rounded-full border px-4 py-2 text-xs font-bold transition-colors active:scale-95"
+                style={{
+                  background: active ? 'transparent' : 'var(--surface-input)',
+                  borderColor: active ? 'transparent' : 'var(--line)',
+                  color: active ? 'var(--on-accent)' : 'var(--text-2)',
+                }}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="workout-day-pill"
+                    transition={{ type: 'spring', stiffness: 340, damping: 32, mass: 0.75 }}
+                    className="pointer-events-none absolute inset-0 rounded-full"
+                    style={{
+                      background: 'var(--accent)',
+                      boxShadow: '0 4px 12px -4px var(--accent-glow)',
+                    }}
+                  />
+                )}
+                <span className="num relative z-10 inline-flex items-center gap-1.5">
+                  {dSess?.completed && <CheckCircle2 className="h-3.5 w-3.5" />}
+                  روز {d.dayNumber}
+                </span>
+              </button>
+            );
+          })}
+        </motion.div>
       </div>
 
       {/* Animated Day Content (min-height keeps page height stable; onExitComplete guarantees top start) */}
@@ -308,7 +334,6 @@ export function WorkoutPage() {
 
                     return (
                       <motion.div
-                        layout="position"
                         key={ex.id}
                         custom={currentIdx}
                         variants={exerciseCardVariants}
