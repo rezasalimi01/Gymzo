@@ -14,7 +14,7 @@ export interface VersionManifest {
 }
 
 export const APP_VERSION: string =
-  typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '0.0.32';
+  typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '0.0.33';
 
 /**
  * Fallback metadata for the bundled version when offline or before fetching version.json.
@@ -22,13 +22,12 @@ export const APP_VERSION: string =
 export const BUNDLED_VERSION_INFO: VersionManifest = {
   version: APP_VERSION,
   releasedAt: '۱۴۰۵/۱۰/۱۱',
-  title: 'رفع کامل پرش نوار روزها و تنظیم فاصله‌ی بالا در آیفون',
+  title: 'ارتفاع ثابت صفحه‌ی تمرین و اسلایدر کاملاً روان روزها',
   releaseUrl: 'https://github.com/rezasalimi01/Gymzo/releases',
   notes: [
-    { type: 'fix', text: 'جداسازی ماسک محوشدگی از ظرف اسکرول نوار روزها و افزودن layoutScroll برای حذف پرش و باگ لمس در آیفون' },
-    { type: 'fix', text: 'باز شدن اولین حرکت اصلی هر روز در همان فریم اول بدون پرش ارتفاع و حذف تداخل layout="position"' },
-    { type: 'fix', text: 'اصلاح فاصله‌ی بالای صفحه روی آیفون‌های Dynamic Island (مطابق استاندارد نیتیو iOS)' },
-    { type: 'improved', text: 'اسکرول هوشمند نوار روزها فقط در صورت لبه‌دار بودن دکمه‌ی انتخاب‌شده و لغزش نرم‌تر کپسول فعال' },
+    { type: 'fix', text: 'قفل کردن ارتفاع کلی صفحه‌ی تمرین با اسکرول داخلی مستقل تا در تمام روزها (۱ یا ۱۲ حرکت) هیچ تغییری نکند' },
+    { type: 'fix', text: 'بسته شدن خودکار همه‌ی تمرین‌ها هنگام ورود و جابه‌جایی بین روزها' },
+    { type: 'improved', text: 'جایگزینی انیمیشن کپسول روزها با اسلایدر خالص GPU/CSS برای لغزش ۱۲۰ فریم و بدون لگ در آیفون' },
   ],
 };
 

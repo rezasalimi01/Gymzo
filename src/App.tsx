@@ -127,7 +127,11 @@ function AnimatedRoutes() {
         initial="initial"
         animate="animate"
         exit="exit"
-        className="pb-nav-safe relative z-10 mx-auto w-full max-w-4xl px-4 pt-safe lg:ps-4 lg:pe-4 lg:pt-8 lg:pb-10"
+        className={`relative z-10 mx-auto w-full max-w-4xl px-4 pt-safe lg:ps-4 lg:pe-4 lg:pt-8 ${
+          routeKey === '/workout'
+            ? 'flex h-[100dvh] flex-col overflow-hidden pb-0'
+            : 'pb-nav-safe lg:pb-10'
+        }`}
       >
         <Routes location={location}>
           <Route path="/" element={<HomePage />} />
