@@ -14,7 +14,7 @@ export interface VersionManifest {
 }
 
 export const APP_VERSION: string =
-  typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '0.0.33';
+  typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '0.0.34';
 
 /**
  * Fallback metadata for the bundled version when offline or before fetching version.json.
@@ -22,12 +22,12 @@ export const APP_VERSION: string =
 export const BUNDLED_VERSION_INFO: VersionManifest = {
   version: APP_VERSION,
   releasedAt: '۱۴۰۵/۱۰/۱۱',
-  title: 'ارتفاع ثابت صفحه‌ی تمرین و اسلایدر کاملاً روان روزها',
+  title: 'انیمیشن آبشاری تمرین‌ها و محوشدگی زیر نوار روزها',
   releaseUrl: 'https://github.com/rezasalimi01/Gymzo/releases',
   notes: [
-    { type: 'fix', text: 'قفل کردن ارتفاع کلی صفحه‌ی تمرین با اسکرول داخلی مستقل تا در تمام روزها (۱ یا ۱۲ حرکت) هیچ تغییری نکند' },
-    { type: 'fix', text: 'بسته شدن خودکار همه‌ی تمرین‌ها هنگام ورود و جابه‌جایی بین روزها' },
-    { type: 'improved', text: 'جایگزینی انیمیشن کپسول روزها با اسلایدر خالص GPU/CSS برای لغزش ۱۲۰ فریم و بدون لگ در آیفون' },
+    { type: 'improved', text: 'افزودن انیمیشن آبشاری روان و بدون لگ برای ورود کارت‌های تمرین هر روز' },
+    { type: 'improved', text: 'محوشدگی نرم و هوشمند بالای لیست تمرین‌ها هنگام اسکرول زیر نوار ثابت روزها' },
+    { type: 'fix', text: 'حذف پرش و تغییر مقیاس تایتل «برنامه‌ی تمرین» در اولین ورود و تنظیم فاصله‌ی ملایم بالا' },
   ],
 };
 

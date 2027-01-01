@@ -21,21 +21,46 @@ import { formatSecondsClock } from '../lib/jalali';
 import { normalizeDigits, sanitizeDecimalInput } from '../lib/numbers';
 
 const DAY_EASE = [0.22, 1, 0.36, 1] as const;
+const CARD_EASE = [0.16, 1, 0.3, 1] as const;
 
 const dayPanelVariants = {
+  initial: {},
+  animate: {},
+  exit: (dir: number) => ({
+    opacity: 0,
+    x: -dir * 10,
+    transition: { duration: 0.09, ease: DAY_EASE },
+  }),
+};
+
+const dayHeroVariants = {
   initial: (dir: number) => ({
     opacity: 0,
-    x: dir * 12,
+    x: dir * 14,
   }),
   animate: {
     opacity: 1,
     x: 0,
-    transition: { duration: 0.18, ease: DAY_EASE },
+    transition: { duration: 0.24, ease: DAY_EASE },
   },
-  exit: (dir: number) => ({
+};
+
+// Pure GPU waterfall (opacity + y + tiny scale, zero layout/blur) capped at 6 visible cards
+const cardCascadeVariants = {
+  initial: {
     opacity: 0,
-    x: -dir * 10,
-    transition: { duration: 0.1, ease: DAY_EASE },
+    y: 14,
+    scale: 0.985,
+  },
+  animate: (idx: number) => ({
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: {
+      duration: 0.28,
+      delay: Math.min(idx, 5) * 0.035,
+      ease: CARD_EASE,
+    },
   }),
 };
 
@@ -139,6 +164,18 @@ export function WorkoutPage() {
     };
   }, [data.program.days.length, completedKey]);
 
+  // Scroll-aware top feather underneath the fixed day strip (zero React re-renders!)
+  useEffect(() => {
+    const scroller = contentScrollRef.current;
+    if (!scroller) return;
+    const syncTopFade = () => {
+      scroller.dataset.scrolled = scroller.scrollTop > 2 ? 'true' : 'false';
+    };
+    syncTopFade();
+    scroller.addEventListener('scroll', syncTopFade, { passive: true });
+    return () => scroller.removeEventListener('scroll', syncTopFade);
+  }, []);
+
   // Only nudge the horizontal strip if the selected pill is partially clipped near an edge
   useEffect(() => {
     prevDayNumberRef.current = currentDay.dayNumber;
@@ -179,8 +216,8 @@ export function WorkoutPage() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      {/* Fixed Top Chrome: PageHeader + Day Switcher NEVER move regardless of day length! */}
-      <div className="shrink-0 space-y-4 pb-3">
+      {/* Fixed Top Chrome: PageHeader + Day Switcher NEVER move (gentle +6px top breathing room) */}
+      <div className="shrink-0 space-y-4 pt-1.5 pb-2.5">
         <PageHeader
           icon={Dumbbell}
           title="برنامه‌ی تمرین"
@@ -263,10 +300,11 @@ export function WorkoutPage() {
         </div>
       </div>
 
-      {/* Fixed-Height Internal Scroll Region: viewport NEVER changes height between 1-exercise and 12-exercise days! */}
+      {/* Fixed-Height Internal Scroll Region with soft scroll-aware top feather mask */}
       <div
         ref={contentScrollRef}
-        className="pb-nav-safe no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain pt-1 lg:pb-10"
+        data-scrolled="false"
+        className="workout-scroll-fade pb-nav-safe no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain pt-1.5 lg:pb-10"
       >
         <AnimatePresence
           mode="wait"
@@ -275,6 +313,7 @@ export function WorkoutPage() {
           onExitComplete={() => {
             if (contentScrollRef.current) {
               contentScrollRef.current.scrollTop = 0;
+              contentScrollRef.current.dataset.scrolled = 'false';
             }
           }}
         >
@@ -288,7 +327,11 @@ export function WorkoutPage() {
             className="space-y-5"
           >
             {/* Day Header Card (locked min-height across all 7 days) */}
-            <section className="glass-card flex min-h-[124px] items-center justify-between gap-4 p-5">
+            <motion.section
+              custom={daySlideDir}
+              variants={dayHeroVariants}
+              className="glass-card flex min-h-[124px] items-center justify-between gap-4 p-5"
+            >
               <div className="min-w-0">
                 <div
                   className="mb-2.5 inline-flex items-center gap-1.5 rounded-full px-3.5 pt-1.5 pb-1 text-[11px] font-bold leading-none"
@@ -314,41 +357,52 @@ export function WorkoutPage() {
               <ActivityRing percent={pct} size={68} strokeWidth={6}>
                 <span className="num text-xs font-bold text-[var(--text)]">{pct}٪</span>
               </ActivityRing>
-            </section>
+            </motion.section>
 
-            {/* Sections & Exercise Cards (clean collapsed start on every day switch) */}
+            {/* Sections & Exercise Cards (clean collapsed start + silky GPU waterfall entrance) */}
             <div className="space-y-5">
-              {sections.map(([sectionTitle, exercises]) => (
-                <section key={sectionTitle} className="space-y-2.5">
-                  <div className="flex items-center justify-between px-1">
-                    <h2 className="text-xs font-bold text-[var(--accent-text)]">
-                      {sectionTitle}
-                    </h2>
-                    <span className="num text-[11px] text-[var(--muted)]">
-                      {exercises.length} حرکت
-                    </span>
-                  </div>
+              {(() => {
+                let cardIdx = 0;
+                return sections.map(([sectionTitle, exercises]) => {
+                  const sectionStartIdx = cardIdx;
+                  return (
+                    <section key={sectionTitle} className="space-y-2.5">
+                      <motion.div
+                        custom={sectionStartIdx}
+                        variants={cardCascadeVariants}
+                        className="flex items-center justify-between px-1"
+                      >
+                        <h2 className="text-xs font-bold text-[var(--accent-text)]">
+                          {sectionTitle}
+                        </h2>
+                        <span className="num text-[11px] text-[var(--muted)]">
+                          {exercises.length} حرکت
+                        </span>
+                      </motion.div>
 
-                  <div className="space-y-2.5">
-                    {exercises.map((ex) => {
-                      const isExpanded = expandedId === ex.id;
-                      const exLog = session?.exercises[ex.id];
-                      const doneSets = exLog?.sets.filter((s) => s.completed).length ?? 0;
-                      const allDone = doneSets >= ex.sets;
-                      const hasLocalVideo = Boolean(videoMetas[ex.id]);
+                      <div className="space-y-2.5">
+                        {exercises.map((ex) => {
+                          const currentIdx = cardIdx++;
+                          const isExpanded = expandedId === ex.id;
+                          const exLog = session?.exercises[ex.id];
+                          const doneSets = exLog?.sets.filter((s) => s.completed).length ?? 0;
+                          const allDone = doneSets >= ex.sets;
+                          const hasLocalVideo = Boolean(videoMetas[ex.id]);
 
-                      return (
-                        <div
-                          key={ex.id}
-                          className="glass-card overflow-hidden transition-colors"
-                          style={{
-                            borderColor: allDone
-                              ? 'var(--accent-border)'
-                              : isExpanded
-                                ? 'var(--line-strong)'
-                                : 'var(--line)',
-                          }}
-                        >
+                          return (
+                            <motion.div
+                              key={ex.id}
+                              custom={currentIdx}
+                              variants={cardCascadeVariants}
+                              className="glass-card overflow-hidden transition-colors"
+                              style={{
+                                borderColor: allDone
+                                  ? 'var(--accent-border)'
+                                  : isExpanded
+                                    ? 'var(--line-strong)'
+                                    : 'var(--line)',
+                              }}
+                            >
                     {/* Card Header */}
                     <div className="flex items-center justify-between gap-2.5 p-4">
                       <button
@@ -623,16 +677,22 @@ export function WorkoutPage() {
                         </motion.div>
                       )}
                     </AnimatePresence>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </section>
-              ))}
+                            </motion.div>
+                          );
+                        })}
+                      </div>
+                    </section>
+                  );
+                });
+              })()}
             </div>
 
             {/* Finish Workout CTA */}
-            <div className="pt-2">
+            <motion.div
+              custom={currentDay.exercises.length}
+              variants={cardCascadeVariants}
+              className="pt-2"
+            >
               <button
                 type="button"
                 onClick={() => finishSession(todayIso, currentDay.id)}
@@ -645,7 +705,7 @@ export function WorkoutPage() {
                     : 'پایان و ثبت جلسه‌ی امروز'}
                 </span>
               </button>
-            </div>
+            </motion.div>
           </motion.div>
         </AnimatePresence>
       </div>

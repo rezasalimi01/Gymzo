@@ -53,23 +53,23 @@ const routeVariants = {
 };
 
 function getRouteMotion(fromKey: string, toKey: string): MotionSpec {
-  // Entering or leaving focused Gym/Workout mode
+  // Entering or leaving focused Gym/Workout mode (pure opacity keeps fixed header & day strip pixel-locked!)
   if (toKey === '/workout' && fromKey !== '/workout') {
     return {
-      initial: { opacity: 0, y: 12, scale: 0.98 },
-      animate: { opacity: 1, y: 0, scale: 1 },
-      exit: { opacity: 0, y: 6, scale: 0.99 },
-      enterDuration: 0.22,
-      exitDuration: 0.11,
+      initial: { opacity: 0 },
+      animate: { opacity: 1 },
+      exit: { opacity: 0 },
+      enterDuration: 0.18,
+      exitDuration: 0.1,
     };
   }
   if (fromKey === '/workout' && toKey !== '/workout') {
     return {
-      initial: { opacity: 0, y: 6, scale: 0.992 },
-      animate: { opacity: 1, y: 0, scale: 1 },
-      exit: { opacity: 0, y: 8, scale: 0.985 },
-      enterDuration: 0.19,
-      exitDuration: 0.11,
+      initial: { opacity: 0 },
+      animate: { opacity: 1 },
+      exit: { opacity: 0 },
+      enterDuration: 0.18,
+      exitDuration: 0.1,
     };
   }
 

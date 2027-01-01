@@ -712,6 +712,27 @@ input[type="password"] {
   --fade-r: 28px;
 }
 
+/* Soft scroll-aware top feather underneath the fixed workout day strip (zero card cut-off!) */
+.workout-scroll-fade {
+  --top-fade: 0px;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 var(--top-fade),
+    #000 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 var(--top-fade),
+    #000 100%
+  );
+}
+
+.workout-scroll-fade[data-scrolled="true"] {
+  --top-fade: 24px;
+}
+
 /* Custom Video Scrubber */
 input[type="range"].gymzo-range {
   -webkit-appearance: none;
