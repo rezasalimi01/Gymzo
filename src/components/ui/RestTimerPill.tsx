@@ -20,7 +20,7 @@ export function RestTimerPill() {
           animate={{ y: 0, opacity: 1, scale: 1 }}
           exit={{ y: -24, opacity: 0, scale: 0.96 }}
           transition={{ type: 'spring', stiffness: 360, damping: 30 }}
-          className="pointer-events-none fixed inset-x-0 top-0 z-40 mx-auto w-full max-w-md px-3 pt-safe"
+          className="pointer-events-none fixed inset-x-0 top-0 z-40 mx-auto w-full max-w-md px-3 pt-safe-pill"
         >
           <div className="glass-nav pointer-events-auto relative overflow-hidden rounded-[22px] px-3.5 py-2.5">
             {/* Animated progress fill */}

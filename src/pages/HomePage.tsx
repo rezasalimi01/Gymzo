@@ -116,16 +116,16 @@ export function HomePage() {
       variants={containerVariants}
       initial="hidden"
       animate="show"
-      className="space-y-4"
+      className="space-y-5"
     >
       {/* Top Header */}
       <motion.header
         variants={itemVariants}
-        className="flex items-center justify-between gap-3 pt-1"
+        className="flex items-center justify-between gap-3"
       >
         <div className="flex min-w-0 items-center gap-3">
           <div
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border text-base font-bold"
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border text-base font-bold"
             style={{
               background: 'var(--accent-soft)',
               borderColor: 'var(--accent-border)',
@@ -135,10 +135,10 @@ export function HomePage() {
             {userName.slice(0, 1)}
           </div>
           <div className="min-w-0">
-            <h1 className="truncate text-base font-bold text-[var(--text)] sm:text-lg">
+            <h1 className="truncate text-lg font-bold leading-snug text-[var(--text)] sm:text-xl">
               سلام، {userName}
             </h1>
-            <p className="truncate text-xs text-[var(--muted)]">
+            <p className="mt-0.5 truncate text-xs text-[var(--muted)]">
               {formatJalaliFull(new Date())} • {GOAL_LABEL[data.profile.goal] || 'تناسب اندام'}
             </p>
           </div>
@@ -157,14 +157,14 @@ export function HomePage() {
           <Link
             to="/schedule"
             aria-label="برنامه‌ی هفته"
-            className="gymzo-chip-btn inline-flex h-10 w-10 items-center justify-center rounded-full backdrop-blur-md"
+            className="gymzo-chip-btn hidden h-10 w-10 items-center justify-center rounded-full backdrop-blur-md sm:inline-flex"
           >
             <CalendarDays className="h-4.5 w-4.5" />
           </Link>
           <Link
             to="/settings"
             aria-label="تنظیمات و پروفایل"
-            className="gymzo-chip-btn inline-flex h-10 w-10 items-center justify-center rounded-full backdrop-blur-md"
+            className="gymzo-chip-btn hidden h-10 w-10 items-center justify-center rounded-full backdrop-blur-md sm:inline-flex"
           >
             <Settings className="h-4.5 w-4.5" />
           </Link>

@@ -105,10 +105,12 @@
   --k-brand-500: var(--accent);
   --k-brand-600: var(--accent-text);
   --k-bg-brand: var(--accent);
+  --k-bg-brand-hover: color-mix(in srgb, var(--accent) 88%, #ffffff);
   --k-text-on-brand: var(--on-accent);
   --k-text-brand: var(--accent-text);
   --k-bg-brand-subtle: var(--accent-soft);
   --k-border-brand: var(--accent-border);
+  --k-ring-brand: 0 0 0 4px color-mix(in srgb, var(--accent) 28%, transparent);
   --k-radius-lg: 18px;
   --k-radius-xl: 24px;
 }
@@ -373,6 +375,75 @@ input[type="password"] {
       0 10px 26px -10px var(--accent-glow),
       inset 0 1px 0 rgba(255, 255, 255, 0.36);
   }
+
+  /* Kashi Calendar glassy theme-aware refinement (follows Kashi state order & layer rules) */
+  .gymzo-kashi-calendar .k-calendar {
+    inline-size: 100%;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    font-family: var(--font-sans);
+    box-shadow: none;
+  }
+
+  .gymzo-kashi-calendar .k-calendar__grid {
+    inline-size: 100%;
+  }
+
+  .gymzo-kashi-calendar .k-calendar__select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    background-image: none;
+    padding-inline: 0.75rem;
+    border-color: var(--line);
+    background-color: var(--surface-input);
+    color: var(--text);
+  }
+
+  .gymzo-kashi-calendar .k-calendar__select::-ms-expand {
+    display: none;
+  }
+
+  .gymzo-kashi-calendar .k-calendar__select:hover {
+    background-color: var(--surface-hover);
+  }
+
+  /* Hover applies only to unselected, enabled days and real pointer devices (no sticky mobile hover) */
+  @media (hover: hover) and (pointer: fine) {
+    .gymzo-kashi-calendar td:not([aria-selected="true"]) > .k-calendar__day:not([aria-disabled="true"]):hover {
+      background: var(--accent-soft);
+      color: var(--k-text-primary);
+    }
+
+    .gymzo-kashi-calendar td:not([aria-selected="true"]) > .k-calendar__day[data-holiday]:not([aria-disabled="true"]):hover {
+      color: var(--k-text-error);
+    }
+  }
+
+  /* Today indicator when not selected (preserves Kashi dot via ::after) */
+  .gymzo-kashi-calendar .k-calendar__day[aria-current="date"]:not(:where([aria-selected="true"] > *)) {
+    border: 1px solid var(--accent-border);
+    color: var(--accent-text);
+  }
+
+  /* Selected day stays solid accent with high-contrast text in all states (hover/active/focus/holiday) */
+  .gymzo-kashi-calendar td[aria-selected="true"] > .k-calendar__day,
+  .gymzo-kashi-calendar td[aria-selected="true"] > .k-calendar__day:hover,
+  .gymzo-kashi-calendar td[aria-selected="true"] > .k-calendar__day:active,
+  .gymzo-kashi-calendar td[aria-selected="true"] > .k-calendar__day[data-holiday],
+  .gymzo-kashi-calendar td[aria-selected="true"] > .k-calendar__day[data-holiday]:hover {
+    background: var(--k-bg-brand);
+    color: var(--k-text-on-brand);
+    font-weight: 700;
+    box-shadow: 0 6px 18px -6px var(--accent-glow);
+  }
+
+  .gymzo-kashi-calendar td[aria-selected="true"] > .k-calendar__day:focus-visible {
+    background: var(--k-bg-brand);
+    color: var(--k-text-on-brand);
+    box-shadow: 0 6px 18px -6px var(--accent-glow), var(--k-ring-brand);
+  }
 }
 
 /* Ambient blurred orbs behind the glass UI */
@@ -430,17 +501,33 @@ input[type="password"] {
   }
 }
 
-/* Safe area utilities */
-.pt-safe {
-  padding-top: max(env(safe-area-inset-top), 12px);
+/* Safe area utilities (inside @layer components so responsive Tailwind utilities like lg:pt-8 / lg:pb-10 win) */
+@layer components {
+  .pt-safe {
+    padding-top: calc(env(safe-area-inset-top, 0px) + 18px);
+  }
+
+  .pt-safe-pill {
+    padding-top: calc(env(safe-area-inset-top, 0px) + 12px);
+  }
+
+  .pb-safe {
+    padding-bottom: max(env(safe-area-inset-bottom), 12px);
+  }
+
+  .pb-nav-safe {
+    padding-bottom: calc(112px + env(safe-area-inset-bottom));
+  }
 }
 
-.pb-safe {
-  padding-bottom: max(env(safe-area-inset-bottom), 12px);
-}
-
-.pb-nav-safe {
-  padding-bottom: calc(112px + env(safe-area-inset-bottom));
+.top-status-scrim {
+  height: calc(env(safe-area-inset-top, 0px) + 28px);
+  background: linear-gradient(
+    to bottom,
+    var(--bg) 0%,
+    color-mix(in srgb, var(--bg) 82%, transparent) 55%,
+    transparent 100%
+  );
 }
 
 /* Hide scrollbars cleanly for horizontal pill strips */
@@ -480,57 +567,6 @@ input[type="range"].gymzo-range::-moz-range-thumb {
   background: var(--accent);
   border: 2px solid #090b07;
   box-shadow: 0 0 12px var(--accent-glow);
-}
-
-/* Kashi Calendar glassy theme-aware refinement */
-.gymzo-kashi-calendar .k-calendar {
-  width: 100%;
-  inline-size: 100%;
-  background: transparent;
-  border: 0;
-  padding: 0;
-  font-family: var(--font-sans);
-  box-shadow: none;
-}
-
-.gymzo-kashi-calendar .k-calendar__grid {
-  width: 100%;
-  inline-size: 100%;
-}
-
-.gymzo-kashi-calendar .k-calendar__select {
-  -webkit-appearance: none;
-  appearance: none;
-  background-image: none;
-  padding-inline: 0.75rem;
-  border: 1px solid var(--line);
-  background-color: var(--surface-input);
-  color: var(--text);
-}
-
-.gymzo-kashi-calendar .k-calendar__header button[aria-label="ماه قبل"] svg {
-  transform: none;
-}
-
-.gymzo-kashi-calendar .k-calendar__header button[aria-label="ماه بعد"] svg {
-  transform: rotate(180deg);
-}
-
-.gymzo-kashi-calendar [aria-selected="true"] > .k-calendar__day,
-.gymzo-kashi-calendar .k-calendar__grid td[aria-selected="true"] > .k-calendar__day[data-holiday] {
-  background: var(--accent);
-  color: var(--on-accent);
-  font-weight: 700;
-  box-shadow: 0 6px 18px -6px var(--accent-glow);
-}
-
-.gymzo-kashi-calendar .k-calendar__day[aria-current="date"]:not(:where([aria-selected="true"] > *)) {
-  border: 1px solid var(--accent-border);
-  color: var(--accent-text);
-}
-
-.gymzo-kashi-calendar .k-calendar__day:hover {
-  background: var(--accent-soft);
 }
 
 /* Subtle slim scrollbar */

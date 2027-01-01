@@ -3,10 +3,12 @@ import { CheckCircle2, History, Plus, Scale } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { PersianCalendarCard } from '../components/PersianCalendarCard';
 import { MiniBarChart } from '../components/ui/MiniBarChart';
+import { PageHeader } from '../components/ui/PageHeader';
 import { formatJalaliFull, formatJalaliShort } from '../lib/jalali';
+import { parseSafeDecimal, sanitizeDecimalInput } from '../lib/numbers';
 
 export function HistoryPage() {
-  const { data, todayIso, addWeightEntry } = useApp();
+  const { data, todayIso, addWeightEntry, showToast } = useApp();
   const [selectedIso, setSelectedIso] = useState(todayIso);
   const [newWeight, setNewWeight] = useState(data.profile.weightKg ? String(data.profile.weightKg) : '');
 
@@ -32,22 +34,29 @@ export function HistoryPage() {
 
   const handleAddWeight = (e: React.FormEvent) => {
     e.preventDefault();
-    const num = Number(newWeight);
-    if (!Number.isFinite(num) || num <= 20 || num >= 300) return;
+    const num = parseSafeDecimal(newWeight);
+    if (num === undefined || num <= 20 || num >= 300) {
+      showToast('لطفاً وزن معتبری بین ۲۰ تا ۳۰۰ کیلوگرم وارد کنید.', 'warning');
+      return;
+    }
+    setNewWeight(sanitizeDecimalInput(newWeight));
     addWeightEntry(num, selectedIso);
   };
 
   return (
-    <div className="space-y-4">
-      <header className="pt-1">
-        <h1 className="flex items-center gap-2 text-xl font-bold text-[var(--text)]">
-          <History className="h-5 w-5 text-[var(--accent-text)]" />
-          تاریخچه و تقویم شمسی
-        </h1>
-        <p className="mt-1 text-xs text-[var(--muted)]">
-          سابقه‌ی حضور، تمرین‌های انجام‌شده و روند تغییر وزن با تقویم کاشی.
-        </p>
-      </header>
+    <div className="space-y-5">
+      <PageHeader
+        icon={History}
+        title="تاریخچه و تقویم"
+        subtitle="جلسات ثبت‌شده و روند وزن"
+        badge={
+          allSessions.length > 0 ? (
+            <span className="num inline-flex items-center rounded-full bg-[var(--surface-input)] px-2.5 pt-1.5 pb-1 text-[11px] font-bold leading-none text-[var(--text-2)]">
+              {allSessions.length} جلسه
+            </span>
+          ) : undefined
+        }
+      />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <PersianCalendarCard
@@ -119,13 +128,13 @@ export function HistoryPage() {
 
             <form onSubmit={handleAddWeight} className="flex gap-2">
               <input
-                type="number"
+                type="text"
                 inputMode="decimal"
-                step="0.1"
-                min={25}
-                max={280}
+                dir="ltr"
+                autoComplete="off"
                 value={newWeight}
                 onChange={(e) => setNewWeight(e.target.value)}
+                onBlur={(e) => setNewWeight(sanitizeDecimalInput(e.target.value))}
                 placeholder="وزن (کیلوگرم)"
                 className="gymzo-input num flex-1 rounded-2xl px-3.5 py-2.5 text-base sm:text-sm"
               />

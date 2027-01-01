@@ -123,10 +123,15 @@ export function applyTheme(accentHex: string, colorMode: ColorMode = 'dark'): vo
   root.style.setProperty('--k-brand-500', safeHex);
   root.style.setProperty('--k-brand-600', accentText);
   root.style.setProperty('--k-bg-brand', safeHex);
+  root.style.setProperty(
+    '--k-bg-brand-hover',
+    `color-mix(in srgb, ${safeHex} 88%, ${colorMode === 'dark' ? '#FFFFFF' : '#000000'})`,
+  );
   root.style.setProperty('--k-text-on-brand', onAccent);
   root.style.setProperty('--k-text-brand', accentText);
   root.style.setProperty('--k-bg-brand-subtle', `rgb(${r} ${g} ${b} / ${colorMode === 'dark' ? '0.14' : '0.22'})`);
   root.style.setProperty('--k-border-brand', `rgb(${tr} ${tg} ${tb} / 0.42)`);
+  root.style.setProperty('--k-ring-brand', `0 0 0 4px rgb(${r} ${g} ${b} / ${colorMode === 'dark' ? '0.28' : '0.32'})`);
 
   // Keep status bar / PWA shell cohesive
   const meta = document.querySelector('meta[name="theme-color"]');

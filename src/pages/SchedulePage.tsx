@@ -3,33 +3,31 @@ import { CalendarDays, RotateCcw } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { DEFAULT_SCHEDULE } from '../data/defaultProgram';
 import { WEEKDAYS } from '../lib/jalali';
+import { PageHeader } from '../components/ui/PageHeader';
 import type { WeekdayIndex } from '../types/gym';
 
 export function SchedulePage() {
   const { data, todayWeekday, setDaySchedule, replaceSchedule } = useApp();
 
   return (
-    <div className="space-y-4">
-      <header className="flex items-start justify-between gap-3 pt-1">
-        <div>
-          <h1 className="flex items-center gap-2 text-xl font-bold text-[var(--text)]">
-            <CalendarDays className="h-5 w-5 text-[var(--accent-text)]" />
-            برنامه‌ی هفتگی
-          </h1>
-          <p className="mt-1 text-xs text-[var(--muted)]">
-            مشخص کنید هر روز هفته کدام روز تمرینی تکرار شود.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => replaceSchedule({ ...DEFAULT_SCHEDULE })}
-          className="gymzo-chip-btn inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium"
-        >
-          <RotateCcw className="h-3.5 w-3.5" />
-          <span>چیدمان پیش‌فرض</span>
-        </button>
-      </header>
+    <div className="space-y-5">
+      <PageHeader
+        icon={CalendarDays}
+        title="برنامه‌ی هفتگی"
+        subtitle="چیدمان روزهای تمرین و استراحت"
+        action={
+          <button
+            type="button"
+            onClick={() => replaceSchedule({ ...DEFAULT_SCHEDULE })}
+            className="gymzo-chip-btn inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium active:scale-95"
+            aria-label="بازنشانی به چیدمان پیش‌فرض"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">چیدمان پیش‌فرض</span>
+            <span className="sm:hidden">پیش‌فرض</span>
+          </button>
+        }
+      />
 
       <div className="space-y-2.5">
         {WEEKDAYS.map((dayName, idx) => {

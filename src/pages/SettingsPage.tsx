@@ -23,6 +23,8 @@ import {
   parseBackupJson,
 } from '../lib/storage';
 import { formatBytes } from '../lib/jalali';
+import { PageHeader } from '../components/ui/PageHeader';
+import { parseSafeDecimal, parseSafeInt, sanitizeDecimalInput, sanitizeIntegerInput } from '../lib/numbers';
 import type { ColorMode, FitnessGoal } from '../types/gym';
 
 const GOALS: Array<{ id: FitnessGoal; label: string }> = [
@@ -65,9 +67,10 @@ export function SettingsPage() {
   const videoCount = Object.keys(videoMetas).length;
 
   const bmi = useMemo(() => {
-    const h = Number(heightCm) / 100;
-    const w = Number(weightKg);
-    if (!h || !w || h <= 0) return null;
+    const hCm = parseSafeDecimal(heightCm);
+    const w = parseSafeDecimal(weightKg);
+    if (!hCm || !w || hCm <= 0 || w <= 0) return null;
+    const h = hCm / 100;
     return w / (h * h);
   }, [heightCm, weightKg]);
 
@@ -75,11 +78,22 @@ export function SettingsPage() {
 
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
+    const cleanAge = sanitizeIntegerInput(age);
+    const cleanHeight = sanitizeIntegerInput(heightCm);
+    const cleanWeight = sanitizeDecimalInput(weightKg);
+    const parsedAge = parseSafeInt(cleanAge);
+    const parsedHeight = parseSafeInt(cleanHeight);
+    const parsedWeight = parseSafeDecimal(cleanWeight);
+
+    setAge(cleanAge);
+    setHeightCm(cleanHeight);
+    setWeightKg(cleanWeight);
+
     updateProfile({
       name: name.trim() || 'ورزشکار',
-      age: age ? Number(age) : undefined,
-      heightCm: heightCm ? Number(heightCm) : undefined,
-      weightKg: weightKg ? Number(weightKg) : undefined,
+      age: parsedAge !== undefined && parsedAge >= 10 && parsedAge <= 120 ? parsedAge : undefined,
+      heightCm: parsedHeight !== undefined && parsedHeight >= 100 && parsedHeight <= 250 ? parsedHeight : undefined,
+      weightKg: parsedWeight !== undefined && parsedWeight >= 20 && parsedWeight <= 300 ? parsedWeight : undefined,
       goal,
     });
     showToast('مشخصات پروفایل ذخیره شد.', 'success');
@@ -118,16 +132,21 @@ export function SettingsPage() {
   };
 
   return (
-    <div className="space-y-4">
-      <header className="pt-1">
-        <h1 className="flex items-center gap-2 text-xl font-bold text-[var(--text)]">
-          <Settings className="h-5 w-5 text-[var(--accent-text)]" />
-          تنظیمات و پروفایل
-        </h1>
-        <p className="mt-1 text-xs text-[var(--muted)]">
-          تغییر حالت روشن/تیره، رنگ اصلی، مشخصات بدنی، فضای آفلاین و پشتیبان‌گیری.
-        </p>
-      </header>
+    <div className="space-y-5">
+      <PageHeader
+        icon={Settings}
+        title="تنظیمات"
+        subtitle="ظاهر، پروفایل و پشتیبان‌گیری"
+        badge={
+          <span
+            className="inline-flex items-center gap-1.5 rounded-full px-2.5 pt-1.5 pb-1 text-[11px] font-bold leading-none"
+            style={{ background: 'var(--accent-soft)', color: 'var(--accent-text)' }}
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
+            آفلاین
+          </span>
+        }
+      />
 
       {/* Theme Mode (Dark / Light) + Dynamic Accent Color */}
       <section className="glass-card space-y-4 p-5">
@@ -259,31 +278,39 @@ export function SettingsPage() {
             <div>
               <label className="mb-1.5 block text-xs text-[var(--muted)]">سن</label>
               <input
-                type="number"
+                type="text"
                 inputMode="numeric"
+                dir="ltr"
+                autoComplete="off"
                 value={age}
                 onChange={(e) => setAge(e.target.value)}
+                onBlur={(e) => setAge(sanitizeIntegerInput(e.target.value))}
                 className="gymzo-input num w-full rounded-2xl px-3 py-2.5 text-center text-base sm:text-sm"
               />
             </div>
             <div>
               <label className="mb-1.5 block text-xs text-[var(--muted)]">قد (cm)</label>
               <input
-                type="number"
+                type="text"
                 inputMode="numeric"
+                dir="ltr"
+                autoComplete="off"
                 value={heightCm}
                 onChange={(e) => setHeightCm(e.target.value)}
+                onBlur={(e) => setHeightCm(sanitizeIntegerInput(e.target.value))}
                 className="gymzo-input num w-full rounded-2xl px-3 py-2.5 text-center text-base sm:text-sm"
               />
             </div>
             <div>
               <label className="mb-1.5 block text-xs text-[var(--muted)]">وزن (kg)</label>
               <input
-                type="number"
+                type="text"
                 inputMode="decimal"
-                step="0.1"
+                dir="ltr"
+                autoComplete="off"
                 value={weightKg}
                 onChange={(e) => setWeightKg(e.target.value)}
+                onBlur={(e) => setWeightKg(sanitizeDecimalInput(e.target.value))}
                 className="gymzo-input num w-full rounded-2xl px-3 py-2.5 text-center text-base sm:text-sm"
               />
             </div>

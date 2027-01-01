@@ -6,6 +6,7 @@ import type {
 import { DEFAULT_PROGRAM, DEFAULT_SCHEDULE } from '../data/defaultProgram';
 import { DEFAULT_ACCENT_HEX, DEFAULT_COLOR_MODE } from './theme';
 import { formatJalali, toEnDigits } from '@kashi-ui/persian';
+import { normalizeDigits, parseSafeDecimal, parseSafeInt, sanitizeDecimalInput } from './numbers';
 
 const DB_NAME = 'gymzo-offline-db';
 const DB_VERSION = 1;
@@ -74,7 +75,7 @@ function openDb(): Promise<IDBDatabase> {
 
 function parseDurationFallback(repsText?: string): number | undefined {
   if (!repsText) return undefined;
-  const norm = toEnDigits(repsText);
+  const norm = toEnDigits(repsText).replace(/[٫،]/g, '.');
   const minMatch = norm.match(/(\d+(?:\.\d+)?)\s*(?:دقیقه|min)/i);
   if (minMatch) return Math.round(parseFloat(minMatch[1]) * 60);
   const secMatch = norm.match(/(\d+(?:\.\d+)?)\s*(?:ثانیه|sec)/i);
@@ -107,11 +108,56 @@ function normalizeLoadedData(raw: StoredAppData): StoredAppData {
       }
     : defaults.program;
 
+  const rawProfile = raw.profile ?? {};
+  const normalizedProfile = {
+    ...defaults.profile,
+    ...rawProfile,
+    age: parseSafeInt(rawProfile.age),
+    heightCm: parseSafeInt(rawProfile.heightCm),
+    weightKg: parseSafeDecimal(rawProfile.weightKg),
+  };
+
+  const normalizedWeightHistory = Array.isArray(raw.weightHistory)
+    ? raw.weightHistory
+        .map((entry) => {
+          const weightKg = parseSafeDecimal(entry?.weightKg);
+          if (!entry?.isoDate || weightKg === undefined || weightKg <= 0) return null;
+          return { ...entry, weightKg };
+        })
+        .filter((e): e is NonNullable<typeof e> => e !== null)
+    : [];
+
+  const normalizedSessions: StoredAppData['sessions'] = {};
+  if (raw.sessions && typeof raw.sessions === 'object') {
+    for (const [sessId, sess] of Object.entries(raw.sessions)) {
+      if (!sess || typeof sess !== 'object') continue;
+      const exercises: typeof sess.exercises = {};
+      if (sess.exercises && typeof sess.exercises === 'object') {
+        for (const [exId, exLog] of Object.entries(sess.exercises)) {
+          if (!exLog || typeof exLog !== 'object') continue;
+          exercises[exId] = {
+            ...exLog,
+            sets: Array.isArray(exLog.sets)
+              ? exLog.sets.map((s) => ({
+                  ...s,
+                  weightKg: typeof s.weightKg === 'string' ? sanitizeDecimalInput(s.weightKg) : s.weightKg,
+                  reps: typeof s.reps === 'string' ? normalizeDigits(s.reps) : s.reps,
+                }))
+              : [],
+          };
+        }
+      }
+      normalizedSessions[sessId] = { ...sess, exercises };
+    }
+  }
+
   return {
     ...defaults,
     ...raw,
-    profile: { ...defaults.profile, ...(raw.profile ?? {}) },
+    profile: normalizedProfile,
     settings: { ...defaults.settings, ...(raw.settings ?? {}) },
+    weightHistory: normalizedWeightHistory,
+    sessions: normalizedSessions,
     program: normalizedProgram,
   };
 }

@@ -25,20 +25,18 @@ export function PersianCalendarCard({
           }
         }}
         footer={
-          <div className="mt-2 flex justify-end border-t border-[var(--line)] pt-2">
-            <button
-              type="button"
-              onClick={() => onSelectIso(toISODate(new Date()))}
-              className="rounded-full border px-3 py-1 text-xs font-bold transition hover:opacity-85"
-              style={{
-                background: 'var(--accent-soft)',
-                borderColor: 'var(--accent-border)',
-                color: 'var(--accent-text)',
-              }}
-            >
-              رفتن به امروز
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => onSelectIso(toISODate(new Date()))}
+            className="rounded-full border px-3.5 py-1.5 text-xs font-bold transition hover:opacity-85 active:scale-95"
+            style={{
+              background: 'var(--accent-soft)',
+              borderColor: 'var(--accent-border)',
+              color: 'var(--accent-text)',
+            }}
+          >
+            رفتن به امروز
+          </button>
         }
       />
     </div>

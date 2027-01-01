@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   ChevronDown,
   Clock,
+  Dumbbell,
   Flame,
   Play,
   ShieldAlert,
@@ -15,7 +16,9 @@ import {
 import { useApp } from '../context/AppContext';
 import type { Exercise } from '../types/gym';
 import { ActivityRing } from '../components/ui/ActivityRing';
+import { PageHeader } from '../components/ui/PageHeader';
 import { formatSecondsClock } from '../lib/jalali';
+import { normalizeDigits, sanitizeDecimalInput } from '../lib/numbers';
 
 export function WorkoutPage() {
   const { dayId } = useParams<{ dayId: string }>();
@@ -41,6 +44,16 @@ export function WorkoutPage() {
     () => currentDay.exercises.find((e) => e.sectionCategory === 'main')?.id ?? currentDay.exercises[0]?.id ?? null,
   );
 
+  // Reset scroll position and open first main exercise whenever switching workout days
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    setExpandedId(
+      currentDay.exercises.find((e) => e.sectionCategory === 'main')?.id ??
+        currentDay.exercises[0]?.id ??
+        null,
+    );
+  }, [currentDay.id]);
+
   const sections = useMemo(() => {
     const map = new Map<string, Exercise[]>();
     for (const ex of currentDay.exercises) {
@@ -61,7 +74,21 @@ export function WorkoutPage() {
   const pct = totalSets > 0 ? Math.round((completedSets / totalSets) * 100) : 0;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
+      <PageHeader
+        icon={Dumbbell}
+        title="برنامه‌ی تمرین"
+        subtitle="انتخاب روز و ثبت ست‌ها"
+        badge={
+          <span
+            className="num inline-flex items-center rounded-full px-2.5 pt-1.5 pb-1 text-[11px] font-bold leading-none"
+            style={{ background: 'var(--accent-soft)', color: 'var(--accent-text)' }}
+          >
+            روز {currentDay.dayNumber}
+          </span>
+        }
+      />
+
       {/* Scrollable Day Switcher Strip */}
       <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
         {data.program.days.map((d) => {
@@ -72,8 +99,11 @@ export function WorkoutPage() {
               key={d.id}
               type="button"
               onClick={() => {
+                if (d.id === currentDay.id) {
+                  window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+                  return;
+                }
                 navigate(`/workout/${d.id}`, { replace: true });
-                setExpandedId(d.exercises.find((e) => e.sectionCategory === 'main')?.id ?? d.exercises[0]?.id ?? null);
               }}
               className="relative shrink-0 rounded-full border px-4 py-2 text-xs font-bold transition active:scale-95"
               style={{
@@ -107,9 +137,9 @@ export function WorkoutPage() {
               </>
             )}
           </div>
-          <h1 className="truncate text-xl font-bold leading-tight text-[var(--text)]">
+          <h2 className="truncate text-lg font-bold leading-tight text-[var(--text)] sm:text-xl">
             {currentDay.title}
-          </h1>
+          </h2>
           <p className="mt-1.5 text-xs leading-relaxed text-[var(--muted)]">{currentDay.focus}</p>
         </div>
 
@@ -347,11 +377,19 @@ export function WorkoutPage() {
                                       <input
                                         type="text"
                                         inputMode="decimal"
+                                        dir="ltr"
+                                        autoComplete="off"
                                         placeholder="—"
                                         value={setLog.weightKg ?? ''}
                                         onChange={(e) =>
                                           updateSetField(todayIso, currentDay.id, ex, idx, 'weightKg', e.target.value)
                                         }
+                                        onBlur={(e) => {
+                                          const cleaned = sanitizeDecimalInput(e.target.value);
+                                          if (cleaned !== (setLog.weightKg ?? '')) {
+                                            updateSetField(todayIso, currentDay.id, ex, idx, 'weightKg', cleaned);
+                                          }
+                                        }}
                                         className="gymzo-input num min-w-0 rounded-xl px-2.5 py-2 text-center text-base sm:text-xs"
                                         style={{ background: 'var(--surface-input-deep)' }}
                                       />
@@ -360,11 +398,19 @@ export function WorkoutPage() {
                                     <input
                                       type="text"
                                       inputMode={ex.isTimed ? 'text' : 'numeric'}
+                                      dir={ex.isTimed ? undefined : 'ltr'}
+                                      autoComplete="off"
                                       placeholder={ex.repsText}
                                       value={setLog.reps ?? ''}
                                       onChange={(e) =>
                                         updateSetField(todayIso, currentDay.id, ex, idx, 'reps', e.target.value)
                                       }
+                                      onBlur={(e) => {
+                                        const cleaned = normalizeDigits(e.target.value);
+                                        if (cleaned !== (setLog.reps ?? '')) {
+                                          updateSetField(todayIso, currentDay.id, ex, idx, 'reps', cleaned);
+                                        }
+                                      }}
                                       className={`gymzo-input num min-w-0 rounded-xl px-2.5 py-2 text-center text-base sm:text-xs ${
                                         ex.isTimed ? 'col-span-2' : ''
                                       }`}

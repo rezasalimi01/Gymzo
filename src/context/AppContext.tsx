@@ -29,6 +29,7 @@ import {
 } from '../lib/storage';
 import { applyTheme } from '../lib/theme';
 import { getIranWeekdayIndex, getTodayIso } from '../lib/jalali';
+import { parseSafeDecimal } from '../lib/numbers';
 
 export interface ToastItem {
   id: string;
@@ -247,7 +248,27 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const updateProfile = useCallback(
     (patch: Partial<UserProfile>) => {
       persist((prev) => {
-        const nextWeight = patch.weightKg;
+        const sanitizedPatch: Partial<UserProfile> = { ...patch };
+        if ('age' in patch) {
+          sanitizedPatch.age =
+            typeof patch.age === 'number' && Number.isFinite(patch.age) && patch.age > 0
+              ? Math.round(patch.age)
+              : undefined;
+        }
+        if ('heightCm' in patch) {
+          sanitizedPatch.heightCm =
+            typeof patch.heightCm === 'number' && Number.isFinite(patch.heightCm) && patch.heightCm > 0
+              ? Math.round(patch.heightCm)
+              : undefined;
+        }
+        if ('weightKg' in patch) {
+          sanitizedPatch.weightKg = parseSafeDecimal(patch.weightKg);
+          if (sanitizedPatch.weightKg !== undefined && sanitizedPatch.weightKg <= 0) {
+            sanitizedPatch.weightKg = undefined;
+          }
+        }
+
+        const nextWeight = sanitizedPatch.weightKg;
         const nextHistory = [...prev.weightHistory];
         const today = getTodayIso();
 
@@ -265,7 +286,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           ...prev,
           profile: {
             ...prev.profile,
-            ...patch,
+            ...sanitizedPatch,
             updatedAt: new Date().toISOString(),
           },
           weightHistory: nextHistory,

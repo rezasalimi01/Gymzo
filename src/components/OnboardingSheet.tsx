@@ -3,6 +3,7 @@ import { Dumbbell, Sparkles } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import type { FitnessGoal } from '../types/gym';
 import { BottomSheet } from './ui/BottomSheet';
+import { parseSafeDecimal, parseSafeInt, sanitizeDecimalInput, sanitizeIntegerInput } from '../lib/numbers';
 
 const GOALS: Array<{ id: FitnessGoal; label: string }> = [
   { id: 'muscle_gain', label: 'عضله‌سازی' },
@@ -23,11 +24,15 @@ export function OnboardingSheet() {
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
+    const parsedAge = parseSafeInt(age);
+    const parsedHeight = parseSafeInt(heightCm);
+    const parsedWeight = parseSafeDecimal(weightKg);
+
     updateProfile({
       name: name.trim() || 'ورزشکار',
-      age: age ? Number(age) : undefined,
-      heightCm: heightCm ? Number(heightCm) : undefined,
-      weightKg: weightKg ? Number(weightKg) : undefined,
+      age: parsedAge !== undefined && parsedAge >= 10 && parsedAge <= 120 ? parsedAge : undefined,
+      heightCm: parsedHeight !== undefined && parsedHeight >= 100 && parsedHeight <= 250 ? parsedHeight : undefined,
+      weightKg: parsedWeight !== undefined && parsedWeight >= 20 && parsedWeight <= 300 ? parsedWeight : undefined,
       goal,
       onboardingCompleted: true,
     });
@@ -74,12 +79,13 @@ export function OnboardingSheet() {
                 سن
               </label>
               <input
-                type="number"
+                type="text"
                 inputMode="numeric"
-                min={10}
-                max={100}
+                dir="ltr"
+                autoComplete="off"
                 value={age}
                 onChange={(e) => setAge(e.target.value)}
+                onBlur={(e) => setAge(sanitizeIntegerInput(e.target.value))}
                 placeholder="۲۵"
                 className="gymzo-input num w-full rounded-2xl px-3 py-3 text-center text-base"
               />
@@ -89,12 +95,13 @@ export function OnboardingSheet() {
                 قد (سانتی‌متر)
               </label>
               <input
-                type="number"
+                type="text"
                 inputMode="numeric"
-                min={120}
-                max={240}
+                dir="ltr"
+                autoComplete="off"
                 value={heightCm}
                 onChange={(e) => setHeightCm(e.target.value)}
+                onBlur={(e) => setHeightCm(sanitizeIntegerInput(e.target.value))}
                 placeholder="۱۷۸"
                 className="gymzo-input num w-full rounded-2xl px-3 py-3 text-center text-base"
               />
@@ -104,13 +111,13 @@ export function OnboardingSheet() {
                 وزن (کیلو)
               </label>
               <input
-                type="number"
+                type="text"
                 inputMode="decimal"
-                step="0.1"
-                min={30}
-                max={250}
+                dir="ltr"
+                autoComplete="off"
                 value={weightKg}
                 onChange={(e) => setWeightKg(e.target.value)}
+                onBlur={(e) => setWeightKg(sanitizeDecimalInput(e.target.value))}
                 placeholder="۷۵"
                 className="gymzo-input num w-full rounded-2xl px-3 py-3 text-center text-base"
               />
