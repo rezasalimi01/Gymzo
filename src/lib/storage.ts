@@ -1,0 +1,295 @@
+import type {
+  BackupPayload,
+  LocalVideoMeta,
+  StoredAppData,
+} from '../types/gym';
+import { DEFAULT_PROGRAM, DEFAULT_SCHEDULE } from '../data/defaultProgram';
+import { DEFAULT_ACCENT_HEX } from './theme';
+
+const DB_NAME = 'gymzo-offline-db';
+const DB_VERSION = 1;
+const STORE_STATE = 'app_state';
+const STORE_VIDEOS = 'videos';
+const STATE_KEY = 'primary';
+const FAST_SNAPSHOT_KEY = 'gymzo_fast_snapshot_v1';
+
+interface StoredVideoRecord {
+  exerciseId: string;
+  blob: Blob;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  updatedAt: string;
+}
+
+export function createDefaultAppData(): StoredAppData {
+  return {
+    version: 1,
+    profile: {
+      name: '',
+      goal: 'muscle_gain',
+      onboardingCompleted: false,
+      updatedAt: new Date().toISOString(),
+    },
+    settings: {
+      accentHex: DEFAULT_ACCENT_HEX,
+      autoStartRestTimer: true,
+      soundEnabled: true,
+      vibrationEnabled: true,
+    },
+    schedule: { ...DEFAULT_SCHEDULE },
+    weightHistory: [],
+    sessions: {},
+    program: DEFAULT_PROGRAM,
+  };
+}
+
+let dbPromise: Promise<IDBDatabase> | null = null;
+
+function openDb(): Promise<IDBDatabase> {
+  if (dbPromise) return dbPromise;
+
+  dbPromise = new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(STORE_STATE)) {
+        db.createObjectStore(STORE_STATE);
+      }
+      if (!db.objectStoreNames.contains(STORE_VIDEOS)) {
+        db.createObjectStore(STORE_VIDEOS, { keyPath: 'exerciseId' });
+      }
+    };
+
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+
+  return dbPromise;
+}
+
+/** Fast synchronous read so theme & initial shell render immediately with zero flash */
+export function loadFastSnapshot(): StoredAppData | null {
+  try {
+    const raw = localStorage.getItem(FAST_SNAPSHOT_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as StoredAppData;
+    if (!parsed || typeof parsed !== 'object' || !parsed.program) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function saveFastSnapshot(data: StoredAppData): void {
+  try {
+    localStorage.setItem(FAST_SNAPSHOT_KEY, JSON.stringify(data));
+  } catch {
+    // Ignore quota errors on snapshot mirror; IndexedDB remains source of truth
+  }
+}
+
+export async function loadAppData(): Promise<StoredAppData> {
+  try {
+    const db = await openDb();
+    const record = await new Promise<StoredAppData | undefined>((resolve, reject) => {
+      const tx = db.transaction(STORE_STATE, 'readonly');
+      const store = tx.objectStore(STORE_STATE);
+      const req = store.get(STATE_KEY);
+      req.onsuccess = () => resolve(req.result as StoredAppData | undefined);
+      req.onerror = () => reject(req.error);
+    });
+
+    if (record && record.program) {
+      saveFastSnapshot(record);
+      return record;
+    }
+
+    const snap = loadFastSnapshot();
+    if (snap) return snap;
+  } catch {
+    const snap = loadFastSnapshot();
+    if (snap) return snap;
+  }
+
+  return createDefaultAppData();
+}
+
+export async function saveAppData(data: StoredAppData): Promise<void> {
+  saveFastSnapshot(data);
+  try {
+    const db = await openDb();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(STORE_STATE, 'readwrite');
+      const store = tx.objectStore(STORE_STATE);
+      const req = store.put(data, STATE_KEY);
+      req.onsuccess = () => resolve();
+      req.onerror = () => reject(req.error);
+    });
+  } catch (err) {
+    console.warn('IndexedDB save fallback to localStorage only:', err);
+  }
+}
+
+export async function saveExerciseVideo(exerciseId: string, file: File): Promise<LocalVideoMeta> {
+  await requestPersistentStorage();
+  const db = await openDb();
+  const record: StoredVideoRecord = {
+    exerciseId,
+    blob: file,
+    fileName: file.name,
+    mimeType: file.type || 'video/mp4',
+    sizeBytes: file.size,
+    updatedAt: new Date().toISOString(),
+  };
+
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction(STORE_VIDEOS, 'readwrite');
+    const store = tx.objectStore(STORE_VIDEOS);
+    const req = store.put(record);
+    req.onsuccess = () => resolve();
+    req.onerror = () => reject(req.error);
+  });
+
+  return {
+    exerciseId: record.exerciseId,
+    fileName: record.fileName,
+    mimeType: record.mimeType,
+    sizeBytes: record.sizeBytes,
+    updatedAt: record.updatedAt,
+  };
+}
+
+export async function getExerciseVideoBlob(exerciseId: string): Promise<{ blob: Blob; meta: LocalVideoMeta } | null> {
+  const db = await openDb();
+  const record = await new Promise<StoredVideoRecord | undefined>((resolve, reject) => {
+    const tx = db.transaction(STORE_VIDEOS, 'readonly');
+    const store = tx.objectStore(STORE_VIDEOS);
+    const req = store.get(exerciseId);
+    req.onsuccess = () => resolve(req.result as StoredVideoRecord | undefined);
+    req.onerror = () => reject(req.error);
+  });
+
+  if (!record) return null;
+  return {
+    blob: record.blob,
+    meta: {
+      exerciseId: record.exerciseId,
+      fileName: record.fileName,
+      mimeType: record.mimeType,
+      sizeBytes: record.sizeBytes,
+      updatedAt: record.updatedAt,
+    },
+  };
+}
+
+export async function deleteExerciseVideo(exerciseId: string): Promise<void> {
+  const db = await openDb();
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction(STORE_VIDEOS, 'readwrite');
+    const store = tx.objectStore(STORE_VIDEOS);
+    const req = store.delete(exerciseId);
+    req.onsuccess = () => resolve();
+    req.onerror = () => reject(req.error);
+  });
+}
+
+export async function listAllVideoMetas(): Promise<Record<string, LocalVideoMeta>> {
+  try {
+    const db = await openDb();
+    const records = await new Promise<StoredVideoRecord[]>((resolve, reject) => {
+      const tx = db.transaction(STORE_VIDEOS, 'readonly');
+      const store = tx.objectStore(STORE_VIDEOS);
+      const req = store.getAll();
+      req.onsuccess = () => resolve((req.result as StoredVideoRecord[]) ?? []);
+      req.onerror = () => reject(req.error);
+    });
+
+    const map: Record<string, LocalVideoMeta> = {};
+    for (const r of records) {
+      map[r.exerciseId] = {
+        exerciseId: r.exerciseId,
+        fileName: r.fileName,
+        mimeType: r.mimeType,
+        sizeBytes: r.sizeBytes,
+        updatedAt: r.updatedAt,
+      };
+    }
+    return map;
+  } catch {
+    return {};
+  }
+}
+
+export async function clearAllVideos(): Promise<void> {
+  const db = await openDb();
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction(STORE_VIDEOS, 'readwrite');
+    const store = tx.objectStore(STORE_VIDEOS);
+    const req = store.clear();
+    req.onsuccess = () => resolve();
+    req.onerror = () => reject(req.error);
+  });
+}
+
+export async function requestPersistentStorage(): Promise<boolean> {
+  if (navigator.storage && typeof navigator.storage.persist === 'function') {
+    try {
+      const already = await navigator.storage.persisted();
+      if (already) return true;
+      return await navigator.storage.persist();
+    } catch {
+      return false;
+    }
+  }
+  return false;
+}
+
+export async function estimateStorageUsage(): Promise<{
+  usageBytes: number;
+  quotaBytes: number;
+  persisted: boolean;
+}> {
+  let usageBytes = 0;
+  let quotaBytes = 0;
+  let persisted = false;
+
+  if (navigator.storage && typeof navigator.storage.estimate === 'function') {
+    try {
+      const est = await navigator.storage.estimate();
+      usageBytes = est.usage ?? 0;
+      quotaBytes = est.quota ?? 0;
+    } catch {
+      // Ignore
+    }
+  }
+  if (navigator.storage && typeof navigator.storage.persisted === 'function') {
+    try {
+      persisted = await navigator.storage.persisted();
+    } catch {
+      // Ignore
+    }
+  }
+  return { usageBytes, quotaBytes, persisted };
+}
+
+export function buildBackupPayload(data: StoredAppData): BackupPayload {
+  return {
+    app: 'Gymzo',
+    schemaVersion: 1,
+    exportedAt: new Date().toISOString(),
+    data,
+  };
+}
+
+export function parseBackupJson(rawText: string): StoredAppData {
+  const parsed = JSON.parse(rawText) as BackupPayload | StoredAppData;
+  const candidate = 'app' in parsed && parsed.app === 'Gymzo' ? parsed.data : (parsed as StoredAppData);
+
+  if (!candidate || typeof candidate !== 'object' || !candidate.program || !candidate.schedule) {
+    throw new Error('ساختار فایل پشتیبان معتبر نیست.');
+  }
+
+  return candidate;
+}

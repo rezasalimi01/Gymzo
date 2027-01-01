@@ -1,0 +1,428 @@
+@import "@kashi-ui/css/tokens.css";
+@import "@kashi-ui/css/base.css";
+@import "@kashi-ui/css/components/calendar.css";
+@import "@kashi-ui/css/components/button.css";
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Dana";
+  src: url("./assets/fonts/Dana-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Dana";
+  src: url("./assets/fonts/Dana-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Dana";
+  src: url("./assets/fonts/Dana-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+
+  --font-sans: "Dana", system-ui, -apple-system, sans-serif;
+  --k-font-sans: var(--font-sans);
+
+  /* Obsidian Glass Core Palette */
+  --bg: #070807;
+  --bg-elevated: #0e100d;
+  --surface: rgba(20, 22, 19, 0.72);
+  --surface-solid: #141613;
+  --surface-2: rgba(30, 33, 28, 0.76);
+  --surface-hover: rgba(255, 255, 255, 0.06);
+
+  --line: rgba(255, 255, 255, 0.085);
+  --line-strong: rgba(255, 255, 255, 0.16);
+
+  --text: #f6f8f4;
+  --text-2: #c9cec4;
+  --muted: #8b9286;
+  --muted-2: #62695e;
+
+  /* Dynamic User-Customizable Accent (default Electric Lime) */
+  --accent: #c8f135;
+  --accent-rgb: 200 241 53;
+  --accent-soft: rgb(200 241 53 / 0.14);
+  --accent-soft-strong: rgb(200 241 53 / 0.24);
+  --accent-border: rgb(200 241 53 / 0.34);
+  --accent-glow: rgb(200 241 53 / 0.32);
+  --on-accent: #090b07;
+
+  /* Semantic */
+  --danger: #ff5b5b;
+  --danger-soft: rgba(255, 91, 91, 0.14);
+  --warning: #f5b942;
+  --warning-soft: rgba(245, 185, 66, 0.14);
+  --info: #4cc9f0;
+  --info-soft: rgba(76, 201, 240, 0.14);
+
+  /* Kashi dark surface overrides (outside @layer kashi so they win cleanly) */
+  --k-bg-primary: #0f110e;
+  --k-bg-secondary: #151814;
+  --k-bg-tertiary: #1c201a;
+  --k-bg-elevated: #171a15;
+  --k-bg-hover: rgba(255, 255, 255, 0.06);
+  --k-text-primary: #f6f8f4;
+  --k-text-secondary: #c9cec4;
+  --k-text-tertiary: #8b9286;
+  --k-border-primary: rgba(255, 255, 255, 0.12);
+  --k-border-secondary: rgba(255, 255, 255, 0.07);
+  --k-brand-400: var(--accent);
+  --k-brand-500: var(--accent);
+  --k-brand-600: var(--accent);
+  --k-bg-brand: var(--accent);
+  --k-text-on-brand: var(--on-accent);
+  --k-text-brand: var(--accent);
+  --k-bg-brand-subtle: var(--accent-soft);
+  --k-border-brand: var(--accent-border);
+  --k-radius-lg: 18px;
+  --k-radius-xl: 24px;
+}
+
+@theme inline {
+  --font-sans: var(--font-sans);
+  --color-obsidian: var(--bg);
+  --color-surface: var(--surface-solid);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-muted: var(--muted);
+}
+
+/* Global Reset & Zero Horizontal Scroll for iPhone/Safari */
+html {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss02";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+  overscroll-behavior-y: none;
+}
+
+body {
+  min-height: 100dvh;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss02";
+  line-height: 1.6;
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#root {
+  min-height: 100dvh;
+  overflow-x: clip;
+  position: relative;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-feature-settings: inherit;
+}
+
+/* Prevent iOS Safari zoom on input focus */
+@media (max-width: 768px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* Numerals system mirrored from poolbesaz/admin */
+.num,
+.mono {
+  font-feature-settings: "ss02", "ss03";
+  font-variant-numeric: tabular-nums;
+}
+
+.mono {
+  letter-spacing: 0.02em;
+}
+
+/* Direction only — keeps Persian digits (ss02) inherited */
+.ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* Explicit opt-out for Latin/English digits */
+.num-en,
+code,
+pre,
+input[type="email"],
+input[type="url"],
+input[type="password"] {
+  font-feature-settings: "ss02" 0;
+}
+
+.num.num-en,
+.mono.num-en {
+  font-feature-settings: "ss02" 0, "ss03";
+}
+
+/* Obsidian Glass Surfaces */
+.glass-card {
+  background: linear-gradient(
+    145deg,
+    rgba(28, 31, 26, 0.78) 0%,
+    rgba(16, 18, 15, 0.82) 100%
+  );
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 18px 40px -26px rgba(0, 0, 0, 0.88);
+}
+
+.glass-card-soft {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  border-radius: 20px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.glass-nav {
+  background: rgba(15, 17, 14, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 22px 48px -18px rgba(0, 0, 0, 0.92);
+}
+
+.glass-sheet {
+  background: linear-gradient(
+    180deg,
+    rgba(24, 27, 22, 0.94) 0%,
+    rgba(11, 13, 10, 0.98) 100%
+  );
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(32px) saturate(170%);
+  -webkit-backdrop-filter: blur(32px) saturate(170%);
+  box-shadow: 0 -24px 64px -20px rgba(0, 0, 0, 0.95);
+}
+
+.accent-hero-card {
+  background: linear-gradient(
+    135deg,
+    var(--accent) 0%,
+    color-mix(in srgb, var(--accent) 82%, #76b800) 100%
+  );
+  color: var(--on-accent);
+  border-radius: 28px;
+  box-shadow:
+    0 20px 44px -22px var(--accent-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42);
+}
+
+.accent-glow-btn {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow:
+    0 10px 26px -10px var(--accent-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.36);
+}
+
+/* Ambient blurred orbs behind the glass UI */
+.ambient-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.ambient-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(95px);
+  opacity: 0.22;
+  will-change: transform;
+}
+
+.ambient-orb--primary {
+  width: 340px;
+  height: 340px;
+  top: -110px;
+  inset-inline-start: -90px;
+  background: var(--accent);
+  animation: drift-slow 18s ease-in-out infinite alternate;
+}
+
+.ambient-orb--secondary {
+  width: 280px;
+  height: 280px;
+  bottom: 60px;
+  inset-inline-end: -100px;
+  background: color-mix(in srgb, var(--accent) 55%, #123c2d);
+  opacity: 0.16;
+  animation: drift-slow-rev 22s ease-in-out infinite alternate;
+}
+
+@keyframes drift-slow {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(28px, 36px, 0) scale(1.08);
+  }
+}
+
+@keyframes drift-slow-rev {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-24px, -28px, 0) scale(1.1);
+  }
+}
+
+/* Safe area utilities */
+.pt-safe {
+  padding-top: max(env(safe-area-inset-top), 12px);
+}
+
+.pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom), 12px);
+}
+
+.pb-nav-safe {
+  padding-bottom: calc(112px + env(safe-area-inset-bottom));
+}
+
+/* Hide scrollbars cleanly for horizontal pill strips */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Custom Video Scrubber */
+input[type="range"].gymzo-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: rgba(255, 255, 255, 0.18);
+  height: 6px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+input[type="range"].gymzo-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--accent);
+  border: 2px solid #090b07;
+  box-shadow: 0 0 12px var(--accent-glow);
+}
+
+input[type="range"].gymzo-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--accent);
+  border: 2px solid #090b07;
+  box-shadow: 0 0 12px var(--accent-glow);
+}
+
+/* Kashi Calendar glassy obsidian refinement */
+.gymzo-kashi-calendar .k-calendar {
+  width: 100%;
+  inline-size: 100%;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  box-shadow: none;
+}
+
+.gymzo-kashi-calendar .k-calendar__grid {
+  width: 100%;
+  inline-size: 100%;
+}
+
+.gymzo-kashi-calendar .k-calendar__select {
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: none;
+  padding-inline: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.gymzo-kashi-calendar .k-calendar__header button[aria-label="ماه قبل"] svg {
+  transform: none;
+}
+
+.gymzo-kashi-calendar .k-calendar__header button[aria-label="ماه بعد"] svg {
+  transform: rotate(180deg);
+}
+
+.gymzo-kashi-calendar [aria-selected="true"] > .k-calendar__day,
+.gymzo-kashi-calendar .k-calendar__grid td[aria-selected="true"] > .k-calendar__day[data-holiday] {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+  box-shadow: 0 6px 18px -6px var(--accent-glow);
+}
+
+.gymzo-kashi-calendar .k-calendar__day[aria-current="date"]:not(:where([aria-selected="true"] > *)) {
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+}
+
+.gymzo-kashi-calendar .k-calendar__day:hover {
+  background: var(--accent-soft);
+}
+
+/* Touch polish */
+button,
+a {
+  touch-action: manipulation;
+}
+
+/* Subtle slim scrollbar for desktop */
+* {
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+  scrollbar-width: thin;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-orb {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
