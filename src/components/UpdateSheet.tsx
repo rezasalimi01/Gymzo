@@ -71,6 +71,8 @@ export function UpdateProvider({ children }: { children: React.ReactNode }) {
 
   const swRegRef = useRef<ServiceWorkerRegistration | null>(null);
   const autoCheckedRef = useRef(false);
+  const lastCheckAtRef = useRef(0);
+  const reloadingRef = useRef(false);
 
   const [checking, setChecking] = useState(false);
   const [applying, setApplying] = useState(false);
@@ -106,6 +108,7 @@ export function UpdateProvider({ children }: { children: React.ReactNode }) {
       }
 
       setChecking(true);
+      lastCheckAtRef.current = Date.now();
       try {
         // Also ask the Service Worker to check silently when supported
         if (swRegRef.current) {
@@ -156,6 +159,42 @@ export function UpdateProvider({ children }: { children: React.ReactNode }) {
     return () => window.clearTimeout(timer);
   }, [checkForUpdates, ready]);
 
+  // Re-check when iOS PWA resumes from background or internet comes back (throttled to 3 min)
+  useEffect(() => {
+    if (!ready || import.meta.env.DEV) return;
+
+    const triggerSilentCheck = () => {
+      if (document.visibilityState !== 'visible') return;
+      if (navigator.onLine === false) return;
+      if (Date.now() - lastCheckAtRef.current < 3 * 60 * 1000) return;
+      void checkForUpdates({ manual: false });
+    };
+
+    document.addEventListener('visibilitychange', triggerSilentCheck);
+    window.addEventListener('online', triggerSilentCheck);
+    return () => {
+      document.removeEventListener('visibilitychange', triggerSilentCheck);
+      window.removeEventListener('online', triggerSilentCheck);
+    };
+  }, [checkForUpdates, ready]);
+
+  // Reload cleanly once if an updated Service Worker takes control silently
+  useEffect(() => {
+    if (import.meta.env.DEV || !('serviceWorker' in navigator)) return;
+    const hadController = Boolean(navigator.serviceWorker.controller);
+
+    const onControllerChange = () => {
+      if (!hadController || reloadingRef.current) return;
+      reloadingRef.current = true;
+      window.location.reload();
+    };
+
+    navigator.serviceWorker.addEventListener('controllerchange', onControllerChange);
+    return () => {
+      navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange);
+    };
+  }, []);
+
   // If the Service Worker already fetched a newer bundle in the background, surface the prompt
   useEffect(() => {
     if (!ready || !needRefresh || sheetMode === 'update') return;
@@ -178,6 +217,7 @@ export function UpdateProvider({ children }: { children: React.ReactNode }) {
       patchUpdateMeta({ dismissedVersion: undefined });
 
       if (needRefresh) {
+        reloadingRef.current = true;
         await updateServiceWorker(true);
         return;
       }
@@ -185,12 +225,19 @@ export function UpdateProvider({ children }: { children: React.ReactNode }) {
       if (swRegRef.current) {
         await swRegRef.current.update().catch(() => {});
         if (swRegRef.current.waiting) {
+          reloadingRef.current = true;
           await updateServiceWorker(true);
           return;
         }
       }
 
-      // Reload cleanly without touching IndexedDB or localStorage user data
+      // Safely clear static asset caches ONLY (never touches IndexedDB or localStorage user data)
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((key) => caches.delete(key)));
+      }
+
+      reloadingRef.current = true;
       window.location.reload();
     } catch {
       window.location.reload();

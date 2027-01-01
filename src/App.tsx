@@ -131,6 +131,30 @@ function AnimatedRoutes() {
   );
 }
 
+function TopStatusScrim() {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const sync = () => {
+      if (ref.current) {
+        ref.current.dataset.scrolled = window.scrollY > 4 ? 'true' : 'false';
+      }
+    };
+    sync();
+    window.addEventListener('scroll', sync, { passive: true });
+    return () => window.removeEventListener('scroll', sync);
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      aria-hidden="true"
+      data-scrolled="false"
+      className="top-status-scrim pointer-events-none fixed inset-x-0 top-0 z-20 lg:hidden"
+    />
+  );
+}
+
 export default function App() {
   return (
     <MotionConfig reducedMotion="user">
@@ -146,10 +170,7 @@ export default function App() {
                 </div>
 
                 {/* Progressive glassy blur scrims for scrolled cards on mobile / iOS PWA */}
-                <div
-                  aria-hidden="true"
-                  className="top-status-scrim pointer-events-none fixed inset-x-0 top-0 z-20 lg:hidden"
-                />
+                <TopStatusScrim />
                 <div
                   aria-hidden="true"
                   className="bottom-nav-scrim pointer-events-none fixed inset-x-0 bottom-0 z-20 lg:hidden"

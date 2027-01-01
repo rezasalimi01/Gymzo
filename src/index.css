@@ -309,6 +309,18 @@ input[type="password"] {
     transition: background 280ms ease, border-color 220ms ease, box-shadow 260ms ease;
   }
 
+  .dynamic-timer-pill {
+    background: color-mix(in srgb, var(--surface-solid) 86%, transparent);
+    border: 1px solid var(--line-strong);
+    backdrop-filter: blur(12px) saturate(155%);
+    -webkit-backdrop-filter: blur(12px) saturate(155%);
+    box-shadow:
+      0 14px 32px -12px rgba(0, 0, 0, 0.52),
+      0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent),
+      inset 0 1px 0 var(--glass-highlight);
+    will-change: transform, opacity;
+  }
+
   .glass-sheet {
     background: linear-gradient(
       180deg,
@@ -504,7 +516,7 @@ input[type="password"] {
 /* Safe area utilities (inside @layer components so responsive Tailwind utilities like lg:pt-8 / lg:pb-10 win) */
 @layer components {
   .pt-safe {
-    padding-top: calc(env(safe-area-inset-top, 0px) + 18px);
+    padding-top: calc(env(safe-area-inset-top, 0px) + 22px);
   }
 
   .pt-safe-pill {
@@ -521,17 +533,55 @@ input[type="password"] {
 }
 
 .top-status-scrim {
-  height: calc(env(safe-area-inset-top, 0px) + 44px);
+  height: calc(env(safe-area-inset-top, 0px) + 20px);
   background: linear-gradient(
     to bottom,
-    color-mix(in srgb, var(--bg) 88%, transparent) 0%,
-    color-mix(in srgb, var(--bg) 62%, transparent) 48%,
+    color-mix(in srgb, var(--bg) 90%, transparent) 0%,
+    color-mix(in srgb, var(--bg) 64%, transparent) 55%,
     transparent 100%
   );
   backdrop-filter: blur(12px) saturate(145%);
   -webkit-backdrop-filter: blur(12px) saturate(145%);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 42%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 42%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%);
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+.top-status-scrim[data-scrolled="true"] {
+  opacity: 1;
+}
+
+@keyframes timer-pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+.timer-live-dot {
+  animation: timer-pulse-dot 1.4s ease-in-out infinite;
+}
+
+@keyframes timer-wave-flow {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, -50%, 0);
+  }
+}
+
+.timer-wave-front {
+  animation: timer-wave-flow 2.6s linear infinite;
+  will-change: transform;
+}
+
+.timer-wave-back {
+  animation: timer-wave-flow 3.8s linear infinite reverse;
+  will-change: transform;
+}
+
+.timer-wave-paused {
+  animation-play-state: paused;
 }
 
 .bottom-nav-scrim {

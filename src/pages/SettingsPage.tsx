@@ -366,18 +366,22 @@ export function SettingsPage() {
           {
             key: 'autoStartExerciseTimer' as const,
             label: 'شروع خودکار تایمر برای حرکت‌های زمان‌دار',
+            toastLabel: 'تایمر خودکار حرکت‌های زمان‌دار',
           },
           {
             key: 'autoStartRestTimer' as const,
             label: 'شروع خودکار تایمر استراحت بعد از تیک ست',
+            toastLabel: 'تایمر خودکار استراحت',
           },
           {
             key: 'soundEnabled' as const,
             label: 'پخش صدای ملایم هنگام اتمام تایمر',
+            toastLabel: 'صدای اعلان تایمر',
           },
           {
             key: 'vibrationEnabled' as const,
             label: 'لرزش لمسی کوتاه در موبایل',
+            toastLabel: 'لرزش لمسی',
           },
         ].map((item) => {
           const checked = Boolean(data.settings[item.key] ?? (item.key === 'autoStartExerciseTimer'));
@@ -385,19 +389,29 @@ export function SettingsPage() {
             <button
               key={item.key}
               type="button"
-              onClick={() => updateSettings({ [item.key]: !checked })}
+              role="switch"
+              aria-checked={checked}
+              onClick={() => {
+                const next = !checked;
+                updateSettings({ [item.key]: next });
+                showToast(
+                  `${item.toastLabel} ${next ? 'فعال شد.' : 'غیرفعال شد.'}`,
+                  next ? 'success' : 'info',
+                );
+              }}
               className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface-soft)] px-3.5 py-3 text-start text-xs text-[var(--text-2)] transition hover:bg-[var(--surface-hover)]"
             >
               <span>{item.label}</span>
               <span
+                dir="ltr"
                 className="flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors"
                 style={{ background: checked ? 'var(--accent)' : 'var(--bar-muted)' }}
               >
                 <span
-                  className="h-5 w-5 rounded-full shadow transition-transform"
+                  className="h-5 w-5 rounded-full shadow transition-transform duration-200"
                   style={{
                     background: checked ? 'var(--on-accent)' : 'var(--bg-elevated)',
-                    transform: checked ? 'translateX(-20px)' : 'translateX(0)',
+                    transform: checked ? 'translateX(20px)' : 'translateX(0)',
                   }}
                 />
               </span>
@@ -416,7 +430,7 @@ export function SettingsPage() {
         <div className="grid grid-cols-2 gap-2.5">
           <div className="rounded-2xl bg-[var(--surface-soft)] p-3">
             <div className="text-[11px] text-[var(--muted)]">ویدیوهای ذخیره‌شده</div>
-            <div className="num mt-1 text-base font-bold text-[var(--text)]">
+            <div className="num mt-1 text-xs font-bold text-[var(--text)] sm:text-base">
               {videoCount} فایل ({formatBytes(videosTotalBytes)})
             </div>
           </div>
