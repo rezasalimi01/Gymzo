@@ -14,7 +14,7 @@ export interface VersionManifest {
 }
 
 export const APP_VERSION: string =
-  typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '0.0.3';
+  typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '0.0.31';
 
 /**
  * Fallback metadata for the bundled version when offline or before fetching version.json.
@@ -22,13 +22,13 @@ export const APP_VERSION: string =
 export const BUNDLED_VERSION_INFO: VersionManifest = {
   version: APP_VERSION,
   releasedAt: '۱۴۰۵/۱۰/۱۱',
-  title: 'پلیر سینمایی جدید و انیمیشن‌های روان‌تر',
+  title: 'تثبیت ارتفاع روزهای تمرین و رفع برش سایه',
   releaseUrl: 'https://github.com/rezasalimi01/Gymzo/releases',
   notes: [
-    { type: 'new', text: 'بازطراحی کامل پلیر ویدیو با کنترل‌های روی تصویر، منوی سه‌نقطه (⋮) و نوار زمان انیمیشنی' },
-    { type: 'new', text: 'حفظ کامل پلیر اختصاصی در حالت تمام‌صفحه (هم دسکتاپ/اندروید و هم آیفون) + دبل‌تپ جلو/عقب' },
-    { type: 'improved', text: 'تایمر کپسول آب ارگانیک با حباب‌های ریز، نوسان نرم و بدون لرزش متن' },
-    { type: 'improved', text: 'انیمیشن لغزشی روزها، محوشدگی هوشمند لبه‌ی نوار روزها و جابه‌جایی سریع بین صفحات' },
+    { type: 'fix', text: 'رفع بریدگی پایین نوار روزهای تمرین تا سایه‌ی درخشان کپسول فعال کامل دیده شود' },
+    { type: 'fix', text: 'ثابت ماندن ارتفاع کارت روز و حذف پرش عمودی و جانبی هنگام تعویض بین روزهای تمرین' },
+    { type: 'improved', text: 'افزودن انیمیشن لغزشی روی دکمه‌های گام پرش (۵ و ۱۰ ثانیه) داخل منوی شیشه‌ای پلیر' },
+    { type: 'improved', text: 'هماهنگی بیشتر فاصله‌ی بالای صفحه و مرکز‌سازی افقی نوار روزها بدون اثر روی اسکرول عمودی' },
   ],
 };
 

@@ -35,14 +35,12 @@ const dayContainerVariants = {
 const dayHeroVariants = {
   initial: (dir: number) => ({
     opacity: 0,
-    x: dir * 14,
-    y: 6,
+    x: dir * 12,
   }),
   animate: {
     opacity: 1,
     x: 0,
-    y: 0,
-    transition: { type: 'spring' as const, stiffness: 380, damping: 32, mass: 0.8 },
+    transition: { duration: 0.22, ease: DAY_EASE },
   },
 };
 
@@ -120,15 +118,22 @@ export function WorkoutPage() {
     };
   }, [data.program.days.length]);
 
-  // Reset scroll, center active day pill horizontally, and open first main exercise when switching days
+  // Reset vertical scroll to top & horizontally center active day pill without disturbing window.scrollY
   useEffect(() => {
     prevDayNumberRef.current = currentDay.dayNumber;
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-    dayButtonRefs.current[currentDay.id]?.scrollIntoView({
-      behavior: 'smooth',
-      inline: 'center',
-      block: 'nearest',
-    });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+
+    const strip = dayStripRef.current;
+    const btn = dayButtonRefs.current[currentDay.id];
+    if (strip && btn && strip.scrollWidth > strip.clientWidth) {
+      const stripRect = strip.getBoundingClientRect();
+      const btnRect = btn.getBoundingClientRect();
+      const delta = btnRect.left + btnRect.width / 2 - (stripRect.left + stripRect.width / 2);
+      strip.scrollBy({ left: delta, behavior: 'smooth' });
+    }
+
     setExpandedId(
       currentDay.exercises.find((e) => e.sectionCategory === 'main')?.id ??
         currentDay.exercises[0]?.id ??
@@ -171,12 +176,12 @@ export function WorkoutPage() {
         }
       />
 
-      {/* Scrollable Day Switcher Strip with feathered scroll-edge fade + gliding layoutId pill */}
+      {/* Scrollable Day Switcher Strip (extra vertical space prevents bottom glow shadow clipping) */}
       <div
         ref={dayStripRef}
         data-fade-left="false"
         data-fade-right="false"
-        className="day-strip-fade no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-2 py-1"
+        className="day-strip-fade no-scrollbar -mx-1 -mt-1 mb-1 flex gap-2 overflow-x-auto px-2 pt-2 pb-4"
       >
         {data.program.days.map((d) => {
           const active = d.id === currentDay.id;
@@ -218,8 +223,17 @@ export function WorkoutPage() {
         })}
       </div>
 
-      {/* Animated Day Content (keeps PageHeader & day pills anchored; staggered GPU entrance) */}
-      <AnimatePresence mode="wait" custom={daySlideDir} initial={false}>
+      {/* Animated Day Content (min-height keeps page height stable; onExitComplete guarantees top start) */}
+      <AnimatePresence
+        mode="wait"
+        custom={daySlideDir}
+        initial={false}
+        onExitComplete={() => {
+          window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+          document.documentElement.scrollTop = 0;
+          document.body.scrollTop = 0;
+        }}
+      >
         <motion.div
           key={currentDay.id}
           custom={daySlideDir}
@@ -227,13 +241,13 @@ export function WorkoutPage() {
           initial="initial"
           animate="animate"
           exit="exit"
-          className="space-y-5"
+          className="min-h-[65dvh] space-y-5"
         >
-      {/* Day Header Card */}
+      {/* Day Header Card (locked min-height prevents vertical jump across 1-line vs 2-line days) */}
       <motion.section
         custom={daySlideDir}
         variants={dayHeroVariants}
-        className="glass-card flex items-center justify-between gap-4 p-5"
+        className="glass-card flex min-h-[124px] items-center justify-between gap-4 p-5"
       >
         <div className="min-w-0">
           <div
@@ -252,7 +266,9 @@ export function WorkoutPage() {
           <h2 className="truncate text-lg font-bold leading-tight text-[var(--text)] sm:text-xl">
             {currentDay.title}
           </h2>
-          <p className="mt-1.5 text-xs leading-relaxed text-[var(--muted)]">{currentDay.focus}</p>
+          <p className="mt-1.5 line-clamp-2 min-h-[2.45em] text-xs leading-relaxed text-[var(--muted)]">
+            {currentDay.focus}
+          </p>
         </div>
 
         <ActivityRing percent={pct} size={68} strokeWidth={6}>

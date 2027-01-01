@@ -194,6 +194,7 @@
     -moz-osx-font-smoothing: grayscale;
     overflow-x: clip;
     overscroll-behavior-y: none;
+    scrollbar-gutter: stable;
     transition: background-color 280ms ease, color 220ms ease;
   }
 
@@ -515,7 +516,7 @@ input[type="password"] {
 /* Safe area utilities (inside @layer components so responsive Tailwind utilities like lg:pt-8 / lg:pb-10 win) */
 @layer components {
   .pt-safe {
-    padding-top: calc(env(safe-area-inset-top, 0px) + 22px);
+    padding-top: calc(env(safe-area-inset-top, 0px) + 18px);
   }
 
   .pt-safe-pill {
@@ -532,7 +533,7 @@ input[type="password"] {
 }
 
 .top-status-scrim {
-  height: calc(env(safe-area-inset-top, 0px) + 20px);
+  height: calc(env(safe-area-inset-top, 0px) + 16px);
   background: linear-gradient(
     to bottom,
     color-mix(in srgb, var(--bg) 90%, transparent) 0%,

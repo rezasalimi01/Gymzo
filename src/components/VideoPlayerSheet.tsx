@@ -916,7 +916,7 @@ export function VideoPlayerSheet() {
                           </div>
                         </div>
 
-                        {/* Seek Step */}
+                        {/* Seek Step with gliding layoutId pill */}
                         <div className="flex items-center justify-between gap-2 rounded-2xl bg-white/8 px-3 py-2 text-xs text-white/90">
                           <span>گام جلو/عقب</span>
                           <div className="flex gap-1 rounded-full bg-white/10 p-0.5">
@@ -927,13 +927,20 @@ export function VideoPlayerSheet() {
                                   key={st}
                                   type="button"
                                   onClick={() => setSeekStep(st)}
-                                  className="num-en rounded-full px-2.5 py-1 text-[11px] font-bold transition"
+                                  className="relative rounded-full px-2.5 py-1 text-[11px] font-bold transition"
                                   style={{
-                                    background: active ? 'var(--accent)' : 'transparent',
                                     color: active ? 'var(--on-accent)' : 'rgba(255,255,255,0.8)',
                                   }}
                                 >
-                                  {st}s
+                                  {active && (
+                                    <motion.span
+                                      layoutId="player-seek-step-pill"
+                                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                                      className="absolute inset-0 rounded-full"
+                                      style={{ background: 'var(--accent)' }}
+                                    />
+                                  )}
+                                  <span className="num-en relative z-10">{st}s</span>
                                 </button>
                               );
                             })}
