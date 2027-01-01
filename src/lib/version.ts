@@ -14,7 +14,7 @@ export interface VersionManifest {
 }
 
 export const APP_VERSION: string =
-  typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '0.0.34';
+  typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '0.0.35';
 
 /**
  * Fallback metadata for the bundled version when offline or before fetching version.json.
@@ -22,12 +22,11 @@ export const APP_VERSION: string =
 export const BUNDLED_VERSION_INFO: VersionManifest = {
   version: APP_VERSION,
   releasedAt: '۱۴۰۵/۱۰/۱۱',
-  title: 'انیمیشن آبشاری تمرین‌ها و محوشدگی زیر نوار روزها',
+  title: 'هم‌ترازی دقیق هدرها و حذف اسکرول‌بار در PWA',
   releaseUrl: 'https://github.com/rezasalimi01/Gymzo/releases',
   notes: [
-    { type: 'improved', text: 'افزودن انیمیشن آبشاری روان و بدون لگ برای ورود کارت‌های تمرین هر روز' },
-    { type: 'improved', text: 'محوشدگی نرم و هوشمند بالای لیست تمرین‌ها هنگام اسکرول زیر نوار ثابت روزها' },
-    { type: 'fix', text: 'حذف پرش و تغییر مقیاس تایتل «برنامه‌ی تمرین» در اولین ورود و تنظیم فاصله‌ی ملایم بالا' },
+    { type: 'improved', text: 'فاصله‌ی بالای دقیقاً یکسان برای تایتل همه‌ی ۵ صفحه‌ی برنامه در موبایل و دسکتاپ' },
+    { type: 'improved', text: 'حذف کامل اسکرول‌بار در حالت نصب‌شده‌ی PWA برای تجربه‌ی تمام‌صفحه‌ی تمیزتر' },
   ],
 };
 

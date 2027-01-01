@@ -216,8 +216,8 @@ export function WorkoutPage() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      {/* Fixed Top Chrome: PageHeader + Day Switcher NEVER move (gentle +6px top breathing room) */}
-      <div className="shrink-0 space-y-4 pt-1.5 pb-2.5">
+      {/* Fixed Top Chrome: PageHeader + Day Switcher share exact .pt-safe offset with all other pages */}
+      <div className="shrink-0 space-y-4 pb-2.5">
         <PageHeader
           icon={Dumbbell}
           title="برنامه‌ی تمرین"
