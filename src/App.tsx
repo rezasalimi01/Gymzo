@@ -34,25 +34,42 @@ interface MotionSpec {
   initial: { opacity: number; x?: number; y?: number; scale?: number };
   animate: { opacity: number; x?: number; y?: number; scale?: number };
   exit: { opacity: number; x?: number; y?: number; scale?: number };
-  duration: number;
+  enterDuration: number;
+  exitDuration: number;
 }
+
+const ROUTE_EASE = [0.22, 1, 0.36, 1] as const;
+
+const routeVariants = {
+  initial: (spec: MotionSpec) => spec.initial,
+  animate: (spec: MotionSpec) => ({
+    ...spec.animate,
+    transition: { duration: spec.enterDuration, ease: ROUTE_EASE },
+  }),
+  exit: (spec: MotionSpec) => ({
+    ...spec.exit,
+    transition: { duration: spec.exitDuration, ease: ROUTE_EASE },
+  }),
+};
 
 function getRouteMotion(fromKey: string, toKey: string): MotionSpec {
   // Entering or leaving focused Gym/Workout mode
   if (toKey === '/workout' && fromKey !== '/workout') {
     return {
-      initial: { opacity: 0, y: 14, scale: 0.975 },
+      initial: { opacity: 0, y: 12, scale: 0.98 },
       animate: { opacity: 1, y: 0, scale: 1 },
-      exit: { opacity: 0, y: 10, scale: 0.985 },
-      duration: 0.24,
+      exit: { opacity: 0, y: 6, scale: 0.99 },
+      enterDuration: 0.22,
+      exitDuration: 0.11,
     };
   }
   if (fromKey === '/workout' && toKey !== '/workout') {
     return {
-      initial: { opacity: 0, y: 8, scale: 0.99 },
+      initial: { opacity: 0, y: 6, scale: 0.992 },
       animate: { opacity: 1, y: 0, scale: 1 },
-      exit: { opacity: 0, y: 12, scale: 0.98 },
-      duration: 0.19,
+      exit: { opacity: 0, y: 8, scale: 0.985 },
+      enterDuration: 0.19,
+      exitDuration: 0.11,
     };
   }
 
@@ -62,19 +79,21 @@ function getRouteMotion(fromKey: string, toKey: string): MotionSpec {
   if (fromIdx !== undefined && toIdx !== undefined && fromIdx !== toIdx) {
     const dir = toIdx > fromIdx ? -1 : 1;
     return {
-      initial: { opacity: 0, x: dir * 20 },
+      initial: { opacity: 0, x: dir * 18 },
       animate: { opacity: 1, x: 0 },
-      exit: { opacity: 0, x: -dir * 16 },
-      duration: 0.2,
+      exit: { opacity: 0, x: -dir * 12 },
+      enterDuration: 0.2,
+      exitDuration: 0.1,
     };
   }
 
   // Grounded quick fade for utility transitions
   return {
-    initial: { opacity: 0, y: 6 },
+    initial: { opacity: 0, y: 5 },
     animate: { opacity: 1, y: 0 },
-    exit: { opacity: 0, y: -4 },
-    duration: 0.17,
+    exit: { opacity: 0, y: -3 },
+    enterDuration: 0.17,
+    exitDuration: 0.1,
   };
 }
 
@@ -82,16 +101,6 @@ function scrollPageToTop() {
   window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
   document.documentElement.scrollTop = 0;
   document.body.scrollTop = 0;
-}
-
-function ScrollToTop() {
-  const { pathname, search } = useLocation();
-
-  useEffect(() => {
-    scrollPageToTop();
-  }, [pathname, search]);
-
-  return null;
 }
 
 function AnimatedRoutes() {
@@ -107,15 +116,17 @@ function AnimatedRoutes() {
   return (
     <AnimatePresence
       mode="wait"
+      custom={motionSpec}
       initial={false}
       onExitComplete={scrollPageToTop}
     >
       <motion.main
         key={routeKey}
-        initial={motionSpec.initial}
-        animate={motionSpec.animate}
-        exit={motionSpec.exit}
-        transition={{ duration: motionSpec.duration, ease: [0.22, 1, 0.36, 1] }}
+        custom={motionSpec}
+        variants={routeVariants}
+        initial="initial"
+        animate="animate"
+        exit="exit"
         className="pb-nav-safe relative z-10 mx-auto w-full max-w-4xl px-4 pt-safe lg:ps-4 lg:pe-4 lg:pt-8 lg:pb-10"
       >
         <Routes location={location}>
@@ -176,7 +187,6 @@ export default function App() {
                   className="bottom-nav-scrim pointer-events-none fixed inset-x-0 bottom-0 z-20 lg:hidden"
                 />
 
-                <ScrollToTop />
                 <RestTimerPill />
 
                 <div className="lg:ps-64">

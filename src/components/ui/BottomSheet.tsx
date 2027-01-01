@@ -9,6 +9,7 @@ interface BottomSheetProps {
   title?: string;
   subtitle?: string;
   maxWidthClass?: string;
+  fullScreen?: boolean;
   children: ReactNode;
 }
 
@@ -18,6 +19,7 @@ export function BottomSheet({
   title,
   subtitle,
   maxWidthClass = 'max-w-xl',
+  fullScreen = false,
   children,
 }: BottomSheetProps) {
   useEffect(() => {
@@ -38,34 +40,48 @@ export function BottomSheet({
   return (
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
-          <motion.button
-            type="button"
-            aria-label="بستن پنجره"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            onClick={onClose}
-            className="absolute inset-0 backdrop-blur-sm"
-            style={{ background: 'var(--backdrop-bg)' }}
-          />
+        <div
+          className={`fixed inset-0 flex justify-center ${
+            fullScreen
+              ? 'z-[80] items-stretch bg-black p-0'
+              : 'z-50 items-end sm:items-center sm:p-4'
+          }`}
+        >
+          {!fullScreen && (
+            <motion.button
+              type="button"
+              aria-label="بستن پنجره"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              onClick={onClose}
+              className="absolute inset-0 backdrop-blur-sm"
+              style={{ background: 'var(--backdrop-bg)' }}
+            />
+          )}
 
           <motion.div
             role="dialog"
             aria-modal="true"
-            initial={{ y: '100%', opacity: 0.7 }}
-            animate={{ y: 0, opacity: 1 }}
+            initial={fullScreen ? false : { y: '100%', opacity: 0.7 }}
+            animate={fullScreen ? { y: 0, opacity: 1 } : { y: 0, opacity: 1 }}
             exit={{ y: '100%', opacity: 0.5 }}
             transition={{ type: 'spring', stiffness: 360, damping: 34 }}
-            className={`glass-sheet relative z-10 flex max-h-[92dvh] w-full ${maxWidthClass} flex-col overflow-hidden rounded-t-[30px] sm:rounded-[30px] sm:border`}
-            style={{ borderColor: 'var(--line-strong)' }}
+            className={
+              fullScreen
+                ? 'relative z-10 flex h-[100dvh] w-screen flex-col overflow-hidden bg-black'
+                : `glass-sheet relative z-10 flex max-h-[92dvh] w-full ${maxWidthClass} flex-col overflow-hidden rounded-t-[30px] sm:rounded-[30px] sm:border`
+            }
+            style={fullScreen ? undefined : { borderColor: 'var(--line-strong)' }}
           >
-            <div className="flex justify-center pt-3 pb-1 sm:hidden">
-              <span className="h-1 w-10 rounded-full bg-[var(--line-strong)]" />
-            </div>
+            {!fullScreen && (
+              <div className="flex justify-center pt-3 pb-1 sm:hidden">
+                <span className="h-1 w-10 rounded-full bg-[var(--line-strong)]" />
+              </div>
+            )}
 
-            {(title || subtitle) && (
+            {!fullScreen && (title || subtitle) && (
               <div className="flex items-start justify-between gap-3 px-5 pt-2 pb-3 sm:pt-5">
                 <div className="min-w-0">
                   {title && (
@@ -90,7 +106,13 @@ export function BottomSheet({
               </div>
             )}
 
-            <div className="pb-safe flex-1 overflow-y-auto overscroll-contain px-5 pb-6">
+            <div
+              className={
+                fullScreen
+                  ? 'flex-1 overflow-hidden p-0'
+                  : 'pb-safe flex-1 overflow-y-auto overscroll-contain px-5 pb-6'
+              }
+            >
               {children}
             </div>
           </motion.div>

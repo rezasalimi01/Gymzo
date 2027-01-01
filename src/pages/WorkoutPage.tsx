@@ -20,6 +20,45 @@ import { PageHeader } from '../components/ui/PageHeader';
 import { formatSecondsClock } from '../lib/jalali';
 import { normalizeDigits, sanitizeDecimalInput } from '../lib/numbers';
 
+const DAY_EASE = [0.22, 1, 0.36, 1] as const;
+
+const dayContainerVariants = {
+  initial: {},
+  animate: {},
+  exit: (dir: number) => ({
+    opacity: 0,
+    x: -dir * 10,
+    transition: { duration: 0.1, ease: DAY_EASE },
+  }),
+};
+
+const dayHeroVariants = {
+  initial: (dir: number) => ({
+    opacity: 0,
+    x: dir * 14,
+    y: 6,
+  }),
+  animate: {
+    opacity: 1,
+    x: 0,
+    y: 0,
+    transition: { type: 'spring' as const, stiffness: 380, damping: 32, mass: 0.8 },
+  },
+};
+
+const exerciseCardVariants = {
+  initial: { opacity: 0, y: 12 },
+  animate: (idx: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.26,
+      delay: Math.min(idx, 6) * 0.03,
+      ease: DAY_EASE,
+    },
+  }),
+};
+
 export function WorkoutPage() {
   const { dayId } = useParams<{ dayId: string }>();
   const navigate = useNavigate();
@@ -45,6 +84,8 @@ export function WorkoutPage() {
   );
 
   const prevDayNumberRef = useRef(currentDay.dayNumber);
+  const dayStripRef = useRef<HTMLDivElement>(null);
+  const dayButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const daySlideDir =
     currentDay.dayNumber > prevDayNumberRef.current
       ? -1
@@ -52,10 +93,42 @@ export function WorkoutPage() {
         ? 1
         : 0;
 
-  // Reset scroll position and open first main exercise whenever switching workout days
+  // Sync dynamic left/right feathered fade edges based on actual RTL overflow & scroll position
+  useEffect(() => {
+    const el = dayStripRef.current;
+    if (!el) return;
+
+    const syncFades = () => {
+      const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+      const hasOverflow = maxScroll > 2;
+      const absScroll = Math.abs(el.scrollLeft);
+      // In RTL, start (right) has scrollLeft = 0 and end (left) grows in |scrollLeft|
+      el.dataset.fadeRight = hasOverflow && absScroll > 4 ? 'true' : 'false';
+      el.dataset.fadeLeft = hasOverflow && absScroll < maxScroll - 4 ? 'true' : 'false';
+    };
+
+    syncFades();
+    el.addEventListener('scroll', syncFades, { passive: true });
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(syncFades) : null;
+    ro?.observe(el);
+    window.addEventListener('resize', syncFades);
+
+    return () => {
+      el.removeEventListener('scroll', syncFades);
+      ro?.disconnect();
+      window.removeEventListener('resize', syncFades);
+    };
+  }, [data.program.days.length]);
+
+  // Reset scroll, center active day pill horizontally, and open first main exercise when switching days
   useEffect(() => {
     prevDayNumberRef.current = currentDay.dayNumber;
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    dayButtonRefs.current[currentDay.id]?.scrollIntoView({
+      behavior: 'smooth',
+      inline: 'center',
+      block: 'nearest',
+    });
     setExpandedId(
       currentDay.exercises.find((e) => e.sectionCategory === 'main')?.id ??
         currentDay.exercises[0]?.id ??
@@ -98,14 +171,22 @@ export function WorkoutPage() {
         }
       />
 
-      {/* Scrollable Day Switcher Strip */}
-      <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+      {/* Scrollable Day Switcher Strip with feathered scroll-edge fade + gliding layoutId pill */}
+      <div
+        ref={dayStripRef}
+        data-fade-left="false"
+        data-fade-right="false"
+        className="day-strip-fade no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-2 py-1"
+      >
         {data.program.days.map((d) => {
           const active = d.id === currentDay.id;
           const dSess = data.sessions[`${todayIso}_${d.id}`];
           return (
             <button
               key={d.id}
+              ref={(el) => {
+                dayButtonRefs.current[d.id] = el;
+              }}
               type="button"
               onClick={() => {
                 if (d.id === currentDay.id) {
@@ -114,14 +195,21 @@ export function WorkoutPage() {
                 }
                 navigate(`/workout/${d.id}`, { replace: true });
               }}
-              className="relative shrink-0 rounded-full border px-4 py-2 text-xs font-bold transition active:scale-95"
+              className="relative shrink-0 rounded-full border px-4 py-2 text-xs font-bold transition-colors active:scale-95"
               style={{
-                background: active ? 'var(--accent)' : 'var(--surface-input)',
-                borderColor: active ? 'var(--accent)' : 'var(--line)',
+                background: active ? 'transparent' : 'var(--surface-input)',
+                borderColor: active ? 'transparent' : 'var(--line)',
                 color: active ? 'var(--on-accent)' : 'var(--text-2)',
               }}
             >
-              <span className="num inline-flex items-center gap-1.5">
+              {active && (
+                <motion.span
+                  layoutId="workout-day-pill"
+                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                  className="accent-glow-btn absolute inset-0 rounded-full"
+                />
+              )}
+              <span className="num relative z-10 inline-flex items-center gap-1.5">
                 {dSess?.completed && <CheckCircle2 className="h-3.5 w-3.5" />}
                 روز {d.dayNumber}
               </span>
@@ -130,18 +218,23 @@ export function WorkoutPage() {
         })}
       </div>
 
-      {/* Animated Day Content (keeps PageHeader & day pills anchored) */}
-      <AnimatePresence mode="wait" initial={false}>
+      {/* Animated Day Content (keeps PageHeader & day pills anchored; staggered GPU entrance) */}
+      <AnimatePresence mode="wait" custom={daySlideDir} initial={false}>
         <motion.div
           key={currentDay.id}
-          initial={{ opacity: 0, x: daySlideDir * 16 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -daySlideDir * 12 }}
-          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          custom={daySlideDir}
+          variants={dayContainerVariants}
+          initial="initial"
+          animate="animate"
+          exit="exit"
           className="space-y-5"
         >
       {/* Day Header Card */}
-      <section className="glass-card flex items-center justify-between gap-4 p-5">
+      <motion.section
+        custom={daySlideDir}
+        variants={dayHeroVariants}
+        className="glass-card flex items-center justify-between gap-4 p-5"
+      >
         <div className="min-w-0">
           <div
             className="mb-2.5 inline-flex items-center gap-1.5 rounded-full px-3.5 pt-1.5 pb-1 text-[11px] font-bold leading-none"
@@ -165,42 +258,53 @@ export function WorkoutPage() {
         <ActivityRing percent={pct} size={68} strokeWidth={6}>
           <span className="num text-xs font-bold text-[var(--text)]">{pct}٪</span>
         </ActivityRing>
-      </section>
+      </motion.section>
 
       {/* Sections & Exercise Cards */}
       <div className="space-y-5">
-        {sections.map(([sectionTitle, exercises]) => (
-          <section key={sectionTitle} className="space-y-2.5">
-            <div className="flex items-center justify-between px-1">
-              <h2 className="text-xs font-bold text-[var(--accent-text)]">
-                {sectionTitle}
-              </h2>
-              <span className="num text-[11px] text-[var(--muted)]">
-                {exercises.length} حرکت
-              </span>
-            </div>
+        {(() => {
+          let cardIdx = 0;
+          return sections.map(([sectionTitle, exercises]) => {
+            const sectionStartIdx = cardIdx;
+            return (
+              <section key={sectionTitle} className="space-y-2.5">
+                <motion.div
+                  custom={sectionStartIdx}
+                  variants={exerciseCardVariants}
+                  className="flex items-center justify-between px-1"
+                >
+                  <h2 className="text-xs font-bold text-[var(--accent-text)]">
+                    {sectionTitle}
+                  </h2>
+                  <span className="num text-[11px] text-[var(--muted)]">
+                    {exercises.length} حرکت
+                  </span>
+                </motion.div>
 
-            <div className="space-y-2.5">
-              {exercises.map((ex) => {
-                const isExpanded = expandedId === ex.id;
-                const exLog = session?.exercises[ex.id];
-                const doneSets = exLog?.sets.filter((s) => s.completed).length ?? 0;
-                const allDone = doneSets >= ex.sets;
-                const hasLocalVideo = Boolean(videoMetas[ex.id]);
+                <div className="space-y-2.5">
+                  {exercises.map((ex) => {
+                    const currentIdx = cardIdx++;
+                    const isExpanded = expandedId === ex.id;
+                    const exLog = session?.exercises[ex.id];
+                    const doneSets = exLog?.sets.filter((s) => s.completed).length ?? 0;
+                    const allDone = doneSets >= ex.sets;
+                    const hasLocalVideo = Boolean(videoMetas[ex.id]);
 
-                return (
-                  <motion.div
-                    layout="position"
-                    key={ex.id}
-                    className="glass-card overflow-hidden transition-colors"
-                    style={{
-                      borderColor: allDone
-                        ? 'var(--accent-border)'
-                        : isExpanded
-                          ? 'var(--line-strong)'
-                          : 'var(--line)',
-                    }}
-                  >
+                    return (
+                      <motion.div
+                        layout="position"
+                        key={ex.id}
+                        custom={currentIdx}
+                        variants={exerciseCardVariants}
+                        className="glass-card overflow-hidden transition-colors"
+                        style={{
+                          borderColor: allDone
+                            ? 'var(--accent-border)'
+                            : isExpanded
+                              ? 'var(--line-strong)'
+                              : 'var(--line)',
+                        }}
+                      >
                     {/* Card Header */}
                     <div className="flex items-center justify-between gap-2.5 p-4">
                       <button
@@ -480,11 +584,17 @@ export function WorkoutPage() {
               })}
             </div>
           </section>
-        ))}
+            );
+          });
+        })()}
       </div>
 
       {/* Finish Workout CTA */}
-      <div className="pt-2">
+      <motion.div
+        custom={currentDay.exercises.length}
+        variants={exerciseCardVariants}
+        className="pt-2"
+      >
         <button
           type="button"
           onClick={() => finishSession(todayIso, currentDay.id)}
@@ -497,7 +607,7 @@ export function WorkoutPage() {
               : 'پایان و ثبت جلسه‌ی امروز'}
           </span>
         </button>
-      </div>
+      </motion.div>
         </motion.div>
       </AnimatePresence>
     </div>
