@@ -93,9 +93,9 @@ export function WorkoutPage() {
 
       {/* Day Header Card */}
       <section className="glass-card flex items-center justify-between gap-4 p-5">
-        <div className="min-w-0 space-y-2">
+        <div className="min-w-0">
           <div
-            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold leading-none"
+            className="mb-2.5 inline-flex items-center gap-1.5 rounded-full px-3.5 pt-1.5 pb-1 text-[11px] font-bold leading-none"
             style={{ background: 'var(--accent-soft)', color: 'var(--accent-text)' }}
           >
             <span className="num">روز {currentDay.dayNumber} از ۷</span>
@@ -110,7 +110,7 @@ export function WorkoutPage() {
           <h1 className="truncate text-xl font-bold leading-tight text-[var(--text)]">
             {currentDay.title}
           </h1>
-          <p className="text-xs leading-relaxed text-[var(--muted)]">{currentDay.focus}</p>
+          <p className="mt-1.5 text-xs leading-relaxed text-[var(--muted)]">{currentDay.focus}</p>
         </div>
 
         <ActivityRing percent={pct} size={68} strokeWidth={6}>

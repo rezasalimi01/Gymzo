@@ -1,4 +1,5 @@
-@layer kashi, theme, base, components, utilities;
+/* Kashi official layer order: kashi runs AFTER Tailwind Preflight (base) and BEFORE components & utilities */
+@layer theme, base, kashi, components, utilities;
 
 @import "@kashi-ui/css/tokens.css" layer(kashi);
 @import "@kashi-ui/css/base.css" layer(kashi);
