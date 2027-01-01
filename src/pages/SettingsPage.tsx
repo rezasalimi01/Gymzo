@@ -1,20 +1,24 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
+  ArrowDownToLine,
   Check,
   Download,
   HardDrive,
   Moon,
   Palette,
+  RefreshCw,
   RotateCcw,
   Settings,
   Smartphone,
+  Sparkles,
   Sun,
   Trash2,
   Upload,
   User,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { useAppUpdater } from '../components/UpdateSheet';
 import { ACCENT_PRESETS, getContrastText, normalizeHex } from '../lib/theme';
 import {
   buildBackupFilename,
@@ -45,6 +49,15 @@ export function SettingsPage() {
     resetProgramProgress,
     showToast,
   } = useApp();
+  const {
+    currentVersion,
+    availableUpdate,
+    hasUpdate,
+    checking,
+    checkForUpdates,
+    openUpdateSheet,
+    openChangelogSheet,
+  } = useAppUpdater();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -473,6 +486,62 @@ export function SettingsPage() {
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>بازنشانی تاریخچه</span>
+          </button>
+        </div>
+      </section>
+
+      {/* Version & Updates */}
+      <section className="glass-card space-y-3 p-5">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="flex items-center gap-2 text-sm font-bold text-[var(--text)]">
+            <Sparkles className="h-4 w-4 text-[var(--accent-text)]" />
+            نسخه و به‌روزرسانی
+          </h2>
+          <span className="ltr num-en rounded-full border border-[var(--line)] bg-[var(--surface-input)] px-3 pt-1.5 pb-1 text-[11px] font-bold leading-none text-[var(--text-2)]">
+            v{currentVersion}
+          </span>
+        </div>
+
+        {hasUpdate && (
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--accent-border)] bg-[var(--accent-soft)] p-3.5">
+            <div className="min-w-0">
+              <div className="text-xs font-bold text-[var(--text)]">
+                {availableUpdate
+                  ? `نسخه‌ی جدید v${availableUpdate.version} آماده است`
+                  : 'نسخه‌ی جدیدی آماده نصب است'}
+              </div>
+              <p className="mt-0.5 text-[11px] text-[var(--text-2)]">
+                تمام داده‌ها و ویدیوهای آفلاین حفظ می‌شوند.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={openUpdateSheet}
+              className="accent-glow-btn inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold transition active:scale-95"
+            >
+              <ArrowDownToLine className="h-3.5 w-3.5" />
+              <span>آپدیت</span>
+            </button>
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <button
+            type="button"
+            disabled={checking}
+            onClick={() => void checkForUpdates({ manual: true })}
+            className="gymzo-chip-btn inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-xs font-bold disabled:opacity-60"
+          >
+            <RefreshCw className={`h-4 w-4 text-[var(--accent-text)] ${checking ? 'animate-spin' : ''}`} />
+            <span>{checking ? 'در حال بررسی…' : 'بررسی نسخه‌ی جدید'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={openChangelogSheet}
+            className="gymzo-chip-btn inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-xs font-bold"
+          >
+            <Sparkles className="h-4 w-4 text-[var(--accent-text)]" />
+            <span>تغییرات این نسخه</span>
           </button>
         </div>
       </section>

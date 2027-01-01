@@ -521,13 +521,31 @@ input[type="password"] {
 }
 
 .top-status-scrim {
-  height: calc(env(safe-area-inset-top, 0px) + 28px);
+  height: calc(env(safe-area-inset-top, 0px) + 44px);
   background: linear-gradient(
     to bottom,
-    var(--bg) 0%,
-    color-mix(in srgb, var(--bg) 82%, transparent) 55%,
+    color-mix(in srgb, var(--bg) 88%, transparent) 0%,
+    color-mix(in srgb, var(--bg) 62%, transparent) 48%,
     transparent 100%
   );
+  backdrop-filter: blur(12px) saturate(145%);
+  -webkit-backdrop-filter: blur(12px) saturate(145%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 42%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 42%, transparent 100%);
+}
+
+.bottom-nav-scrim {
+  height: calc(96px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--bg) 90%, transparent) 0%,
+    color-mix(in srgb, var(--bg) 60%, transparent) 46%,
+    transparent 100%
+  );
+  backdrop-filter: blur(12px) saturate(145%);
+  -webkit-backdrop-filter: blur(12px) saturate(145%);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 34%, transparent 100%);
+  mask-image: linear-gradient(to top, #000 0%, #000 34%, transparent 100%);
 }
 
 /* Hide scrollbars cleanly for horizontal pill strips */

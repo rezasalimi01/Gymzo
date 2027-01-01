@@ -5,11 +5,16 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 declare const process: { env: Record<string, string | undefined> };
 
+const appVersion = process.env.npm_package_version || '0.0.1';
+
 export default defineConfig(({ command }) => {
   const base = command === 'serve' ? '/' : process.env.VITE_BASE || '/Gymzo/';
 
   return {
     base,
+    define: {
+      __APP_VERSION__: JSON.stringify(appVersion),
+    },
     server: {
       host: true,
       port: 5173,
@@ -19,7 +24,7 @@ export default defineConfig(({ command }) => {
       react(),
       tailwindcss(),
       VitePWA({
-        registerType: 'autoUpdate',
+        registerType: 'prompt',
         includeAssets: [
           'favicon.svg',
           'icons/icon-192.png',
@@ -62,8 +67,15 @@ export default defineConfig(({ command }) => {
         },
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+          globIgnores: ['**/version.json'],
           cleanupOutdatedCaches: true,
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+          runtimeCaching: [
+            {
+              urlPattern: /\/version\.json(?:\?.*)?$/,
+              handler: 'NetworkOnly',
+            },
+          ],
         },
       }),
     ],

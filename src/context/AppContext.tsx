@@ -13,6 +13,7 @@ import type {
   LocalVideoMeta,
   SessionLog,
   StoredAppData,
+  UpdateMeta,
   UserProfile,
   WeekdayIndex,
   WeeklySchedule,
@@ -63,6 +64,7 @@ interface AppContextValue {
   updateProfile: (patch: Partial<UserProfile>) => void;
   addWeightEntry: (weightKg: number, isoDate?: string) => void;
   updateSettings: (patch: Partial<AppSettings>) => void;
+  patchUpdateMeta: (patch: Partial<UpdateMeta>) => void;
   setDaySchedule: (weekday: WeekdayIndex, workoutDayId: string | null) => void;
   replaceSchedule: (next: WeeklySchedule) => void;
 
@@ -329,6 +331,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       persist((prev) => ({
         ...prev,
         settings: { ...prev.settings, ...patch },
+      }));
+    },
+    [persist],
+  );
+
+  const patchUpdateMeta = useCallback(
+    (patch: Partial<UpdateMeta>) => {
+      persist((prev) => ({
+        ...prev,
+        updateMeta: { ...(prev.updateMeta ?? {}), ...patch },
       }));
     },
     [persist],
@@ -606,6 +618,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     updateProfile,
     addWeightEntry,
     updateSettings,
+    patchUpdateMeta,
     setDaySchedule,
     replaceSchedule,
     ensureSession,

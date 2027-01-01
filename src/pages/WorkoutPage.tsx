@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -44,15 +44,24 @@ export function WorkoutPage() {
     () => currentDay.exercises.find((e) => e.sectionCategory === 'main')?.id ?? currentDay.exercises[0]?.id ?? null,
   );
 
+  const prevDayNumberRef = useRef(currentDay.dayNumber);
+  const daySlideDir =
+    currentDay.dayNumber > prevDayNumberRef.current
+      ? -1
+      : currentDay.dayNumber < prevDayNumberRef.current
+        ? 1
+        : 0;
+
   // Reset scroll position and open first main exercise whenever switching workout days
   useEffect(() => {
+    prevDayNumberRef.current = currentDay.dayNumber;
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
     setExpandedId(
       currentDay.exercises.find((e) => e.sectionCategory === 'main')?.id ??
         currentDay.exercises[0]?.id ??
         null,
     );
-  }, [currentDay.id]);
+  }, [currentDay.dayNumber, currentDay.id]);
 
   const sections = useMemo(() => {
     const map = new Map<string, Exercise[]>();
@@ -121,6 +130,16 @@ export function WorkoutPage() {
         })}
       </div>
 
+      {/* Animated Day Content (keeps PageHeader & day pills anchored) */}
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={currentDay.id}
+          initial={{ opacity: 0, x: daySlideDir * 16 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: -daySlideDir * 12 }}
+          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          className="space-y-5"
+        >
       {/* Day Header Card */}
       <section className="glass-card flex items-center justify-between gap-4 p-5">
         <div className="min-w-0">
@@ -479,6 +498,8 @@ export function WorkoutPage() {
           </span>
         </button>
       </div>
+        </motion.div>
+      </AnimatePresence>
     </div>
   );
 }

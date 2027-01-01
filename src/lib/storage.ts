@@ -45,6 +45,7 @@ export function createDefaultAppData(): StoredAppData {
     weightHistory: [],
     sessions: {},
     program: DEFAULT_PROGRAM,
+    updateMeta: {},
   };
 }
 
@@ -159,6 +160,16 @@ function normalizeLoadedData(raw: StoredAppData): StoredAppData {
     weightHistory: normalizedWeightHistory,
     sessions: normalizedSessions,
     program: normalizedProgram,
+    updateMeta: {
+      dismissedVersion:
+        typeof raw.updateMeta?.dismissedVersion === 'string'
+          ? raw.updateMeta.dismissedVersion
+          : undefined,
+      lastCheckedAt:
+        typeof raw.updateMeta?.lastCheckedAt === 'string'
+          ? raw.updateMeta.lastCheckedAt
+          : undefined,
+    },
   };
 }
 

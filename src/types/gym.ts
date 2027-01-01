@@ -114,6 +114,11 @@ export interface LocalVideoMeta {
   updatedAt: string;
 }
 
+export interface UpdateMeta {
+  dismissedVersion?: string;
+  lastCheckedAt?: string;
+}
+
 export interface StoredAppData {
   version: number;
   profile: UserProfile;
@@ -122,6 +127,7 @@ export interface StoredAppData {
   weightHistory: WeightEntry[];
   sessions: Record<string, SessionLog>;
   program: WorkoutProgram;
+  updateMeta?: UpdateMeta;
 }
 
 export interface BackupPayload {
