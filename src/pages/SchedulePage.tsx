@@ -64,7 +64,7 @@ export function SchedulePage() {
                     <span className="text-sm font-bold text-[var(--text)]">{dayName}</span>
                     {isToday && (
                       <span
-                        className="rounded-full px-2 py-0.5 text-[10px] font-bold"
+                        className="rounded-full px-2.5 py-1 text-[10px] font-bold leading-none"
                         style={{ background: 'var(--accent-soft)', color: 'var(--accent-text)' }}
                       >
                         امروز

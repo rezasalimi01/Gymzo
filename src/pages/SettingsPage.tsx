@@ -179,7 +179,7 @@ export function SettingsPage() {
               <Palette className="h-4 w-4 text-[var(--accent-text)]" />
               رنگ اصلی رابط کاربری
             </h2>
-            <span className="ltr num-en rounded-full border border-[var(--line)] bg-[var(--surface-input)] px-2.5 py-0.5 text-[11px] text-[var(--text-2)]">
+            <span className="ltr num-en rounded-full border border-[var(--line)] bg-[var(--surface-input)] px-3 py-1 text-[11px] leading-none text-[var(--text-2)]">
               {normalizeHex(data.settings.accentHex)}
             </span>
           </div>
@@ -235,7 +235,7 @@ export function SettingsPage() {
           </h2>
           {bmi && (
             <span
-              className="num rounded-full px-2.5 py-0.5 text-[11px] font-bold"
+              className="num rounded-full px-3 py-1 text-[11px] font-bold leading-none"
               style={{ background: 'var(--accent-soft)', color: 'var(--accent-text)' }}
             >
               BMI: {bmi.toFixed(1)}
@@ -245,7 +245,7 @@ export function SettingsPage() {
 
         <form onSubmit={handleSaveProfile} className="space-y-3">
           <div>
-            <label className="mb-1 block text-xs text-[var(--muted)]">نام</label>
+            <label className="mb-1.5 block text-xs text-[var(--muted)]">نام</label>
             <input
               type="text"
               value={name}
@@ -257,7 +257,7 @@ export function SettingsPage() {
 
           <div className="grid grid-cols-3 gap-2.5">
             <div>
-              <label className="mb-1 block text-xs text-[var(--muted)]">سن</label>
+              <label className="mb-1.5 block text-xs text-[var(--muted)]">سن</label>
               <input
                 type="number"
                 inputMode="numeric"
@@ -267,7 +267,7 @@ export function SettingsPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs text-[var(--muted)]">قد (cm)</label>
+              <label className="mb-1.5 block text-xs text-[var(--muted)]">قد (cm)</label>
               <input
                 type="number"
                 inputMode="numeric"
@@ -277,7 +277,7 @@ export function SettingsPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs text-[var(--muted)]">وزن (kg)</label>
+              <label className="mb-1.5 block text-xs text-[var(--muted)]">وزن (kg)</label>
               <input
                 type="number"
                 inputMode="decimal"
@@ -321,7 +321,7 @@ export function SettingsPage() {
 
       {/* Workout Toggles */}
       <section className="glass-card space-y-2.5 p-5">
-        <h2 className="mb-1 text-sm font-bold text-[var(--text)]">تنظیمات اجرا در باشگاه</h2>
+        <h2 className="mb-2 text-sm font-bold text-[var(--text)]">تنظیمات اجرا در باشگاه</h2>
         {[
           {
             key: 'autoStartExerciseTimer' as const,

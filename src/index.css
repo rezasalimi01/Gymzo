@@ -1,7 +1,9 @@
-@import "@kashi-ui/css/tokens.css";
-@import "@kashi-ui/css/base.css";
-@import "@kashi-ui/css/components/calendar.css";
-@import "@kashi-ui/css/components/button.css";
+@layer kashi, theme, base, components, utilities;
+
+@import "@kashi-ui/css/tokens.css" layer(kashi);
+@import "@kashi-ui/css/base.css" layer(kashi);
+@import "@kashi-ui/css/components/calendar.css" layer(kashi);
+@import "@kashi-ui/css/components/button.css" layer(kashi);
 @import "tailwindcss";
 
 @font-face {
@@ -179,45 +181,52 @@
 }
 
 /* Global Reset & Zero Horizontal Scroll for iPhone/Safari */
-html {
-  background-color: var(--bg);
-  color: var(--text);
-  font-family: var(--font-sans);
-  font-feature-settings: "ss02";
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  overflow-x: clip;
-  overscroll-behavior-y: none;
-  transition: background-color 280ms ease, color 220ms ease;
+@layer base {
+  html {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss02";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+    overscroll-behavior-y: none;
+    transition: background-color 280ms ease, color 220ms ease;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss02";
+    line-height: 1.6;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 280ms ease, color 220ms ease;
+  }
+
+  #root {
+    min-height: 100dvh;
+    overflow-x: clip;
+    position: relative;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+    font-feature-settings: inherit;
+  }
+
+  button,
+  a {
+    touch-action: manipulation;
+  }
 }
 
-body {
-  min-height: 100dvh;
-  background-color: var(--bg);
-  color: var(--text);
-  font-family: var(--font-sans);
-  font-feature-settings: "ss02";
-  line-height: 1.6;
-  overflow-x: clip;
-  -webkit-tap-highlight-color: transparent;
-  transition: background-color 280ms ease, color 220ms ease;
-}
-
-#root {
-  min-height: 100dvh;
-  overflow-x: clip;
-  position: relative;
-}
-
-button,
-input,
-select,
-textarea {
-  font-family: inherit;
-  font-feature-settings: inherit;
-}
-
-/* Prevent iOS Safari zoom on input focus */
+/* Prevent iOS Safari auto-zoom on input focus */
 @media (max-width: 768px) {
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
   select,
@@ -258,109 +267,111 @@ input[type="password"] {
   font-feature-settings: "ss02" 0, "ss03";
 }
 
-/* Theme-adaptive Glass Surfaces */
-.glass-card {
-  background: linear-gradient(
-    145deg,
-    var(--surface-grad-a) 0%,
-    var(--surface-grad-b) 100%
-  );
-  border: 1px solid var(--line);
-  border-radius: 26px;
-  backdrop-filter: blur(22px) saturate(155%);
-  -webkit-backdrop-filter: blur(22px) saturate(155%);
-  box-shadow:
-    inset 0 1px 0 var(--glass-highlight),
-    var(--card-shadow);
-  transition: background 280ms ease, border-color 220ms ease, box-shadow 260ms ease;
-}
+/* Theme-adaptive Glass Surfaces in @layer components so Tailwind utilities always win */
+@layer components {
+  .glass-card {
+    background: linear-gradient(
+      145deg,
+      var(--surface-grad-a) 0%,
+      var(--surface-grad-b) 100%
+    );
+    border: 1px solid var(--line);
+    border-radius: 26px;
+    backdrop-filter: blur(22px) saturate(155%);
+    -webkit-backdrop-filter: blur(22px) saturate(155%);
+    box-shadow:
+      inset 0 1px 0 var(--glass-highlight),
+      var(--card-shadow);
+    transition: background 280ms ease, border-color 220ms ease, box-shadow 260ms ease;
+  }
 
-.glass-card-soft {
-  background: var(--surface-soft);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow: inset 0 1px 0 var(--glass-highlight);
-  transition: background 280ms ease, border-color 220ms ease;
-}
+  .glass-card-soft {
+    background: var(--surface-soft);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: inset 0 1px 0 var(--glass-highlight);
+    transition: background 280ms ease, border-color 220ms ease;
+  }
 
-.glass-nav {
-  background: var(--surface-nav);
-  border: 1px solid var(--line-strong);
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
-  box-shadow:
-    inset 0 1px 0 var(--glass-highlight),
-    var(--nav-shadow);
-  transition: background 280ms ease, border-color 220ms ease, box-shadow 260ms ease;
-}
+  .glass-nav {
+    background: var(--surface-nav);
+    border: 1px solid var(--line-strong);
+    backdrop-filter: blur(28px) saturate(180%);
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    box-shadow:
+      inset 0 1px 0 var(--glass-highlight),
+      var(--nav-shadow);
+    transition: background 280ms ease, border-color 220ms ease, box-shadow 260ms ease;
+  }
 
-.glass-sheet {
-  background: linear-gradient(
-    180deg,
-    var(--surface-sheet-a) 0%,
-    var(--surface-sheet-b) 100%
-  );
-  border-top: 1px solid var(--line-strong);
-  backdrop-filter: blur(32px) saturate(170%);
-  -webkit-backdrop-filter: blur(32px) saturate(170%);
-  box-shadow: 0 -24px 64px -20px rgba(0, 0, 0, 0.35);
-}
+  .glass-sheet {
+    background: linear-gradient(
+      180deg,
+      var(--surface-sheet-a) 0%,
+      var(--surface-sheet-b) 100%
+    );
+    border-top: 1px solid var(--line-strong);
+    backdrop-filter: blur(32px) saturate(170%);
+    -webkit-backdrop-filter: blur(32px) saturate(170%);
+    box-shadow: 0 -24px 64px -20px rgba(0, 0, 0, 0.35);
+  }
 
-.gymzo-input {
-  background: var(--surface-input);
-  border: 1px solid var(--line-strong);
-  color: var(--text);
-  transition: border-color 180ms ease, background-color 220ms ease;
-}
+  .gymzo-input {
+    background: var(--surface-input);
+    border: 1px solid var(--line-strong);
+    color: var(--text);
+    transition: border-color 180ms ease, background-color 220ms ease;
+  }
 
-.gymzo-input::placeholder {
-  color: var(--muted-2);
-}
+  .gymzo-input::placeholder {
+    color: var(--muted-2);
+  }
 
-.gymzo-input:focus {
-  border-color: var(--accent-text);
-  outline: none;
-}
+  .gymzo-input:focus {
+    border-color: var(--accent-text);
+    outline: none;
+  }
 
-.gymzo-select {
-  background: var(--surface-solid);
-  border: 1px solid var(--line-strong);
-  color: var(--text);
-}
+  .gymzo-select {
+    background: var(--surface-solid);
+    border: 1px solid var(--line-strong);
+    color: var(--text);
+  }
 
-.gymzo-chip-btn {
-  background: var(--surface-input);
-  border: 1px solid var(--line);
-  color: var(--text-2);
-  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, transform 140ms ease;
-}
+  .gymzo-chip-btn {
+    background: var(--surface-input);
+    border: 1px solid var(--line);
+    color: var(--text-2);
+    transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, transform 140ms ease;
+  }
 
-.gymzo-chip-btn:hover {
-  background: var(--surface-hover);
-  color: var(--text);
-}
+  .gymzo-chip-btn:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
 
-.accent-hero-card {
-  background: linear-gradient(
-    135deg,
-    var(--accent) 0%,
-    color-mix(in srgb, var(--accent) 84%, #6ba800) 100%
-  );
-  color: var(--on-accent);
-  border-radius: 28px;
-  box-shadow:
-    0 20px 44px -22px var(--accent-glow),
-    inset 0 1px 0 rgba(255, 255, 255, 0.42);
-}
+  .accent-hero-card {
+    background: linear-gradient(
+      135deg,
+      var(--accent) 0%,
+      color-mix(in srgb, var(--accent) 84%, #6ba800) 100%
+    );
+    color: var(--on-accent);
+    border-radius: 28px;
+    box-shadow:
+      0 20px 44px -22px var(--accent-glow),
+      inset 0 1px 0 rgba(255, 255, 255, 0.42);
+  }
 
-.accent-glow-btn {
-  background: var(--accent);
-  color: var(--on-accent);
-  box-shadow:
-    0 10px 26px -10px var(--accent-glow),
-    inset 0 1px 0 rgba(255, 255, 255, 0.36);
+  .accent-glow-btn {
+    background: var(--accent);
+    color: var(--on-accent);
+    box-shadow:
+      0 10px 26px -10px var(--accent-glow),
+      inset 0 1px 0 rgba(255, 255, 255, 0.36);
+  }
 }
 
 /* Ambient blurred orbs behind the glass UI */
@@ -519,12 +530,6 @@ input[type="range"].gymzo-range::-moz-range-thumb {
 
 .gymzo-kashi-calendar .k-calendar__day:hover {
   background: var(--accent-soft);
-}
-
-/* Touch polish */
-button,
-a {
-  touch-action: manipulation;
 }
 
 /* Subtle slim scrollbar */

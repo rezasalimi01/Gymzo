@@ -93,24 +93,24 @@ export function WorkoutPage() {
 
       {/* Day Header Card */}
       <section className="glass-card flex items-center justify-between gap-4 p-5">
-        <div className="min-w-0">
+        <div className="min-w-0 space-y-2">
           <div
-            className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold"
+            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold leading-none"
             style={{ background: 'var(--accent-soft)', color: 'var(--accent-text)' }}
           >
             <span className="num">روز {currentDay.dayNumber} از ۷</span>
             {currentDay.estimatedMinutes > 0 && (
               <>
-                <span>•</span>
+                <span className="opacity-60">•</span>
                 <Clock className="h-3 w-3" />
                 <span className="num">{currentDay.estimatedMinutes} دقیقه</span>
               </>
             )}
           </div>
-          <h1 className="mt-2 truncate text-xl font-bold text-[var(--text)]">
+          <h1 className="truncate text-xl font-bold leading-tight text-[var(--text)]">
             {currentDay.title}
           </h1>
-          <p className="mt-0.5 text-xs text-[var(--muted)]">{currentDay.focus}</p>
+          <p className="text-xs leading-relaxed text-[var(--muted)]">{currentDay.focus}</p>
         </div>
 
         <ActivityRing percent={pct} size={68} strokeWidth={6}>
@@ -153,7 +153,7 @@ export function WorkoutPage() {
                     }}
                   >
                     {/* Card Header */}
-                    <div className="flex items-center justify-between gap-2 p-3.5">
+                    <div className="flex items-center justify-between gap-2.5 p-4">
                       <button
                         type="button"
                         onClick={() => {
@@ -250,7 +250,7 @@ export function WorkoutPage() {
                           transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
                           className="overflow-hidden border-t border-[var(--line)]"
                         >
-                          <div className="space-y-3 p-3.5 pt-3">
+                          <div className="space-y-3.5 p-4">
                             {(ex.subtitle || ex.alternativeName) && (
                               <div className="flex flex-wrap gap-1.5 text-[11px]">
                                 {ex.subtitle && (

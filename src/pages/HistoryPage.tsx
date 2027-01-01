@@ -62,7 +62,7 @@ export function HistoryPage() {
               <h2 className="text-sm font-bold text-[var(--text)]">
                 {formatJalaliFull(selectedIso)}
               </h2>
-              <span className="num rounded-full bg-[var(--surface-input)] px-2.5 py-0.5 text-[11px] text-[var(--muted)]">
+              <span className="num rounded-full bg-[var(--surface-input)] px-3 py-1 text-[11px] leading-none text-[var(--muted)]">
                 {selectedDaySessions.length} جلسه
               </span>
             </div>
@@ -86,7 +86,7 @@ export function HistoryPage() {
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-sm font-bold text-[var(--text)]">{sess.workoutTitle}</span>
                         <span
-                          className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold"
+                          className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold leading-none"
                           style={{
                             background: sess.completed ? 'var(--accent-soft-strong)' : 'var(--surface-hover)',
                             color: sess.completed ? 'var(--accent-text)' : 'var(--muted)',

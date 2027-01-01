@@ -179,14 +179,14 @@ export function HomePage() {
         >
           <div className="flex items-start justify-between gap-3">
             <div>
-              <span className="inline-flex items-center gap-1 rounded-full bg-black/10 px-2.5 py-1 text-[11px] font-bold">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-black/10 px-3 py-1.5 text-[11px] font-bold leading-none">
                 <Sparkles className="h-3.5 w-3.5" />
                 پیشرفت این هفته
               </span>
-              <div className="num mt-3 text-4xl font-bold leading-none tracking-tight sm:text-5xl">
+              <div className="num mt-3.5 text-4xl font-bold leading-none tracking-tight sm:text-5xl">
                 {weeklyStats.percent}٪
               </div>
-              <p className="num mt-1.5 text-xs font-medium opacity-80">
+              <p className="num mt-2 text-xs font-medium opacity-80">
                 {weeklyStats.done} از {weeklyStats.planned} جلسه‌ی برنامه‌ریزی‌شده
               </p>
             </div>
