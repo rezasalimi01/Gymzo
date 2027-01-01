@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 import type { ReactNode } from 'react';
 
 interface ActivityRingProps {
-  percent: number; // 0 to 100
+  percent: number;
   size?: number;
   strokeWidth?: number;
   children?: ReactNode;
@@ -14,7 +14,7 @@ export function ActivityRing({
   size = 64,
   strokeWidth = 6,
   children,
-  trackColor = 'rgba(255,255,255,0.1)',
+  trackColor = 'var(--ring-track)',
 }: ActivityRingProps) {
   const clamped = Math.max(0, Math.min(100, percent));
   const r = (size - strokeWidth) / 2;
@@ -46,7 +46,7 @@ export function ActivityRing({
           cy={size / 2}
           r={r}
           fill="none"
-          stroke="var(--accent)"
+          stroke="var(--accent-text)"
           strokeWidth={strokeWidth}
           strokeLinecap="round"
           strokeDasharray={circumference}

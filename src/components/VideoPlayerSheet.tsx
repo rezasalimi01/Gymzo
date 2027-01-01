@@ -40,7 +40,6 @@ export function VideoPlayerSheet() {
   const [uploading, setUploading] = useState(false);
   const [showEmbed, setShowEmbed] = useState(false);
 
-  // Player controls state
   const [playing, setPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -58,7 +57,6 @@ export function VideoPlayerSheet() {
     [activeVideoExercise?.alternativeUrl],
   );
 
-  // Load local Blob from IndexedDB & properly revoke ObjectURL on cleanup
   useEffect(() => {
     let alive = true;
     let createdUrl: string | null = null;
@@ -98,7 +96,6 @@ export function VideoPlayerSheet() {
     };
   }, [activeVideoExercise, meta]);
 
-  // Keep playbackRate in sync
   useEffect(() => {
     if (videoRef.current) {
       videoRef.current.playbackRate = speed;
@@ -181,13 +178,12 @@ export function VideoPlayerSheet() {
 
       {activeVideoExercise && (
         <div className="space-y-4">
-          {/* LOCAL VIDEO PLAYER */}
           {loadingLocal ? (
-            <div className="flex aspect-video w-full items-center justify-center rounded-3xl border border-white/10 bg-black/50 text-xs text-[var(--muted)]">
+            <div className="flex aspect-video w-full items-center justify-center rounded-3xl border border-[var(--line)] bg-[var(--surface-soft)] text-xs text-[var(--muted)]">
               در حال بارگذاری ویدیو از حافظه‌ی مرورگر...
             </div>
           ) : blobUrl ? (
-            <div className="overflow-hidden rounded-3xl border border-white/12 bg-black shadow-2xl">
+            <div className="overflow-hidden rounded-3xl border border-[var(--line-strong)] bg-black shadow-2xl">
               <div className="relative aspect-video w-full bg-black">
                 <video
                   ref={videoRef}
@@ -214,15 +210,18 @@ export function VideoPlayerSheet() {
                   </button>
                 )}
 
-                <div className="absolute top-3 start-3 rounded-full bg-black/65 px-2.5 py-1 text-[11px] font-medium text-[var(--accent)] backdrop-blur-md">
+                <div
+                  className="absolute top-3 start-3 rounded-full bg-black/70 px-2.5 py-1 text-[11px] font-medium backdrop-blur-md"
+                  style={{ color: 'var(--accent)' }}
+                >
                   آفلاین • {meta ? formatBytes(meta.sizeBytes) : ''}
                 </div>
               </div>
 
-              {/* Sleek Custom Controls Bar (inherently LTR for media timeline) */}
-              <div dir="ltr" className="space-y-3 bg-[#0e100d] px-4 py-3.5">
+              {/* Custom media bar always stays dark & LTR */}
+              <div dir="ltr" className="space-y-3 bg-[#0e100d] px-4 py-3.5 text-white">
                 <div className="flex items-center gap-3">
-                  <span className="num-en w-10 text-[11px] text-[var(--text-2)]">
+                  <span className="num-en w-10 text-[11px] text-white/80">
                     {formatSecondsClock(currentTime)}
                   </span>
                   <input
@@ -240,7 +239,7 @@ export function VideoPlayerSheet() {
                         : undefined,
                     }}
                   />
-                  <span className="num-en w-10 text-end text-[11px] text-[var(--muted)]">
+                  <span className="num-en w-10 text-end text-[11px] text-white/55">
                     {formatSecondsClock(duration)}
                   </span>
                 </div>
@@ -250,7 +249,7 @@ export function VideoPlayerSheet() {
                     <button
                       type="button"
                       onClick={() => seekBy(-10)}
-                      className="inline-flex h-9 items-center gap-1 rounded-full bg-white/8 px-2.5 text-xs text-[var(--text-2)] transition active:scale-90 hover:bg-white/14"
+                      className="inline-flex h-9 items-center gap-1 rounded-full bg-white/10 px-2.5 text-xs text-white/85 transition active:scale-90 hover:bg-white/18"
                       title="۱۰ ثانیه عقب"
                     >
                       <Rewind className="h-3.5 w-3.5" />
@@ -259,7 +258,7 @@ export function VideoPlayerSheet() {
                     <button
                       type="button"
                       onClick={() => seekBy(-5)}
-                      className="inline-flex h-9 items-center justify-center rounded-full bg-white/8 px-2.5 text-xs text-[var(--text-2)] transition active:scale-90 hover:bg-white/14"
+                      className="inline-flex h-9 items-center justify-center rounded-full bg-white/10 px-2.5 text-xs text-white/85 transition active:scale-90 hover:bg-white/18"
                       title="۵ ثانیه عقب"
                     >
                       <span className="num-en">-5s</span>
@@ -279,7 +278,7 @@ export function VideoPlayerSheet() {
                     <button
                       type="button"
                       onClick={() => seekBy(5)}
-                      className="inline-flex h-9 items-center justify-center rounded-full bg-white/8 px-2.5 text-xs text-[var(--text-2)] transition active:scale-90 hover:bg-white/14"
+                      className="inline-flex h-9 items-center justify-center rounded-full bg-white/10 px-2.5 text-xs text-white/85 transition active:scale-90 hover:bg-white/18"
                       title="۵ ثانیه جلو"
                     >
                       <span className="num-en">+5s</span>
@@ -287,7 +286,7 @@ export function VideoPlayerSheet() {
                     <button
                       type="button"
                       onClick={() => seekBy(10)}
-                      className="inline-flex h-9 items-center gap-1 rounded-full bg-white/8 px-2.5 text-xs text-[var(--text-2)] transition active:scale-90 hover:bg-white/14"
+                      className="inline-flex h-9 items-center gap-1 rounded-full bg-white/10 px-2.5 text-xs text-white/85 transition active:scale-90 hover:bg-white/18"
                       title="۱۰ ثانیه جلو"
                     >
                       <span className="num-en">10</span>
@@ -302,8 +301,8 @@ export function VideoPlayerSheet() {
                       aria-label="تکرار خودکار"
                       className="inline-flex h-9 w-9 items-center justify-center rounded-full transition"
                       style={{
-                        background: loop ? 'var(--accent-soft-strong)' : 'rgba(255,255,255,0.08)',
-                        color: loop ? 'var(--accent)' : 'var(--muted)',
+                        background: loop ? 'rgb(var(--accent-rgb) / 0.25)' : 'rgba(255,255,255,0.1)',
+                        color: loop ? 'var(--accent)' : 'rgba(255,255,255,0.6)',
                       }}
                     >
                       <Repeat className="h-4 w-4" />
@@ -312,7 +311,7 @@ export function VideoPlayerSheet() {
                       type="button"
                       onClick={() => setMuted((m) => !m)}
                       aria-label={muted ? 'وصل صدا' : 'بی‌صدا'}
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/8 text-[var(--text-2)] transition hover:bg-white/14"
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white/85 transition hover:bg-white/18"
                     >
                       {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
                     </button>
@@ -320,16 +319,15 @@ export function VideoPlayerSheet() {
                       type="button"
                       onClick={toggleFullscreen}
                       aria-label="تمام‌صفحه"
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/8 text-[var(--text-2)] transition hover:bg-white/14"
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white/85 transition hover:bg-white/18"
                     >
                       <Maximize className="h-4 w-4" />
                     </button>
                   </div>
                 </div>
 
-                {/* Speed chips */}
-                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
-                  <span className="me-1 text-[11px] text-[var(--muted)]">سرعت:</span>
+                <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pt-0.5">
+                  <span className="me-1 text-[11px] text-white/55">سرعت:</span>
                   {SPEED_OPTIONS.map((sp) => {
                     const active = speed === sp;
                     return (
@@ -339,8 +337,8 @@ export function VideoPlayerSheet() {
                         onClick={() => setSpeed(sp)}
                         className="num-en shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium transition"
                         style={{
-                          background: active ? 'var(--accent)' : 'rgba(255,255,255,0.07)',
-                          color: active ? 'var(--on-accent)' : 'var(--text-2)',
+                          background: active ? 'var(--accent)' : 'rgba(255,255,255,0.1)',
+                          color: active ? 'var(--on-accent)' : 'rgba(255,255,255,0.85)',
                         }}
                       >
                         {sp}×
@@ -351,20 +349,19 @@ export function VideoPlayerSheet() {
               </div>
             </div>
           ) : (
-            /* UPLOAD PROMPT + OPTIONAL ONLINE EMBED */
             <div className="space-y-3">
-              <div className="glass-card-soft flex flex-col items-center justify-center rounded-3xl border border-dashed border-white/18 p-6 text-center">
+              <div className="glass-card-soft flex flex-col items-center justify-center rounded-3xl border border-dashed border-[var(--line-strong)] p-6 text-center">
                 <div
                   className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl"
-                  style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}
+                  style={{ background: 'var(--accent-soft)', color: 'var(--accent-text)' }}
                 >
                   <Video className="h-6 w-6" />
                 </div>
-                <h3 className="text-sm font-bold text-white">
+                <h3 className="text-sm font-bold text-[var(--text)]">
                   ویدیوی آفلاین برای این حرکت ثبت نشده
                 </h3>
                 <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-[var(--muted)]">
-                  فایل کوتاه `MP4` را از گوشی یا سیستم انتخاب کنید تا توی مرورگر ذخیره شود و با پلیر اختصاصی (عقب/جلو، تغییر سرعت و لوپ) بدون اینترنت پخش شود.
+                  فایل کوتاه MP4 را از گوشی یا سیستم انتخاب کنید تا توی مرورگر ذخیره شود و با پلیر اختصاصی (عقب/جلو، تغییر سرعت و لوپ) بدون اینترنت پخش شود.
                 </p>
 
                 <button
@@ -379,7 +376,7 @@ export function VideoPlayerSheet() {
               </div>
 
               {external && showEmbed && external.embedUrl && (
-                <div className="overflow-hidden rounded-2xl border border-white/10 bg-black">
+                <div className="overflow-hidden rounded-2xl border border-[var(--line)] bg-black">
                   <div className="aspect-video w-full">
                     <iframe
                       src={external.embedUrl}
@@ -394,15 +391,14 @@ export function VideoPlayerSheet() {
             </div>
           )}
 
-          {/* Local Video Actions (Replace / Delete) */}
           {blobUrl && (
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl border border-white/12 bg-white/5 px-4 py-2.5 text-xs font-medium text-white transition hover:bg-white/10"
+                className="gymzo-chip-btn inline-flex flex-1 items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-medium"
               >
-                <Upload className="h-4 w-4 text-[var(--accent)]" />
+                <Upload className="h-4 w-4 text-[var(--accent-text)]" />
                 <span>جایگزین کردن ویدیو</span>
               </button>
               <button
@@ -416,7 +412,6 @@ export function VideoPlayerSheet() {
             </div>
           )}
 
-          {/* External Reference Link Fallback */}
           {(external || altExternal) && (
             <div className="glass-card-soft space-y-2.5 p-3.5">
               <div className="text-xs font-bold text-[var(--text-2)]">
@@ -433,7 +428,7 @@ export function VideoPlayerSheet() {
                       <button
                         type="button"
                         onClick={() => setShowEmbed((v) => !v)}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3.5 py-2 text-xs font-medium text-[var(--accent)] transition hover:opacity-90"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3.5 py-2 text-xs font-medium text-[var(--accent-text)] transition hover:opacity-90"
                       >
                         <Play className="h-3.5 w-3.5" />
                         <span>{showEmbed ? 'بستن پخش آنلاین' : `پخش آنلاین از ${external.label}`}</span>
@@ -443,7 +438,7 @@ export function VideoPlayerSheet() {
                       href={external.originalUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/6 px-3.5 py-2 text-xs font-medium text-white transition hover:bg-white/12"
+                      className="gymzo-chip-btn inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium"
                     >
                       <ExternalLink className="h-3.5 w-3.5" />
                       <span>باز کردن در {external.label}</span>
@@ -457,7 +452,7 @@ export function VideoPlayerSheet() {
                   href={altExternal.originalUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs text-[var(--accent)] hover:underline"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-text)] hover:underline"
                 >
                   <ExternalLink className="h-3.5 w-3.5" />
                   <span>لینک حرکت جایگزین: {activeVideoExercise.alternativeName || altExternal.label}</span>
@@ -466,35 +461,34 @@ export function VideoPlayerSheet() {
             </div>
           )}
 
-          {/* Live Technical Cue Summary Below Player */}
           <div className="glass-card-soft space-y-2.5 p-4">
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              <div className="rounded-xl bg-white/5 px-3 py-2">
+              <div className="rounded-xl bg-[var(--surface-input)] px-3 py-2">
                 <div className="text-[10.5px] text-[var(--muted)]">ست و تکرار</div>
-                <div className="num mt-0.5 text-xs font-bold text-white">
+                <div className="num mt-0.5 text-xs font-bold text-[var(--text)]">
                   {activeVideoExercise.sets} × {activeVideoExercise.repsText}
                 </div>
               </div>
               {activeVideoExercise.intensity && (
-                <div className="rounded-xl bg-white/5 px-3 py-2">
+                <div className="rounded-xl bg-[var(--surface-input)] px-3 py-2">
                   <div className="text-[10.5px] text-[var(--muted)]">شدت</div>
-                  <div className="num-en mt-0.5 text-xs font-bold text-white">
+                  <div className="num-en mt-0.5 text-xs font-bold text-[var(--text)]">
                     {activeVideoExercise.intensity}
                   </div>
                 </div>
               )}
               {activeVideoExercise.restText && (
-                <div className="rounded-xl bg-white/5 px-3 py-2">
+                <div className="rounded-xl bg-[var(--surface-input)] px-3 py-2">
                   <div className="text-[10.5px] text-[var(--muted)]">استراحت</div>
-                  <div className="num mt-0.5 text-xs font-bold text-white">
+                  <div className="num mt-0.5 text-xs font-bold text-[var(--text)]">
                     {activeVideoExercise.restText}
                   </div>
                 </div>
               )}
               {activeVideoExercise.tempo && (
-                <div className="rounded-xl bg-white/5 px-3 py-2">
+                <div className="rounded-xl bg-[var(--surface-input)] px-3 py-2">
                   <div className="text-[10.5px] text-[var(--muted)]">تمپو</div>
-                  <div className="num-en mt-0.5 text-xs font-bold text-[var(--accent)]">
+                  <div className="num-en mt-0.5 text-xs font-bold text-[var(--accent-text)]">
                     {activeVideoExercise.tempo}
                   </div>
                 </div>
@@ -507,11 +501,11 @@ export function VideoPlayerSheet() {
                 style={{
                   background: activeVideoExercise.isKneeSafetyNote
                     ? 'var(--warning-soft)'
-                    : 'rgba(255,255,255,0.04)',
+                    : 'var(--surface-input)',
                   border: activeVideoExercise.isKneeSafetyNote
-                    ? '1px solid rgba(245, 185, 66, 0.28)'
-                    : '1px solid rgba(255,255,255,0.06)',
-                  color: activeVideoExercise.isKneeSafetyNote ? '#ffd77d' : 'var(--text-2)',
+                    ? '1px solid var(--warning-border)'
+                    : '1px solid var(--line)',
+                  color: activeVideoExercise.isKneeSafetyNote ? 'var(--warning-text)' : 'var(--text-2)',
                 }}
               >
                 {activeVideoExercise.isKneeSafetyNote && (

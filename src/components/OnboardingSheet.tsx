@@ -42,17 +42,13 @@ export function OnboardingSheet() {
   };
 
   return (
-    <BottomSheet
-      open={open}
-      onClose={handleSkip}
-      maxWidthClass="max-w-md"
-    >
+    <BottomSheet open={open} onClose={handleSkip} maxWidthClass="max-w-md">
       <form onSubmit={handleSave} className="space-y-4 pt-2">
         <div className="flex flex-col items-center text-center">
           <div className="accent-glow-btn mb-3 flex h-14 w-14 items-center justify-center rounded-2xl">
             <Dumbbell className="h-7 w-7 stroke-[2.3]" />
           </div>
-          <h2 className="text-xl font-bold text-white">به Gymzo خوش آمدید</h2>
+          <h2 className="text-xl font-bold text-[var(--text)]">به GymZo خوش آمدید</h2>
           <p className="mt-1 text-xs leading-relaxed text-[var(--muted)]">
             مشخصات اولیه‌تان را وارد کنید؛ همه‌چیز به‌صورت آفلاین روی همین دستگاه ذخیره می‌شود و هر زمان قابل تغییر است.
           </p>
@@ -68,7 +64,7 @@ export function OnboardingSheet() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="مثلاً رضا"
-              className="w-full rounded-2xl border border-white/12 bg-white/5 px-4 py-3 text-base text-white placeholder:text-[var(--muted-2)] focus:border-[var(--accent)] focus:outline-none"
+              className="gymzo-input w-full rounded-2xl px-4 py-3 text-base"
             />
           </div>
 
@@ -85,7 +81,7 @@ export function OnboardingSheet() {
                 value={age}
                 onChange={(e) => setAge(e.target.value)}
                 placeholder="۲۵"
-                className="num w-full rounded-2xl border border-white/12 bg-white/5 px-3 py-3 text-center text-base text-white placeholder:text-[var(--muted-2)] focus:border-[var(--accent)] focus:outline-none"
+                className="gymzo-input num w-full rounded-2xl px-3 py-3 text-center text-base"
               />
             </div>
             <div>
@@ -100,7 +96,7 @@ export function OnboardingSheet() {
                 value={heightCm}
                 onChange={(e) => setHeightCm(e.target.value)}
                 placeholder="۱۷۸"
-                className="num w-full rounded-2xl border border-white/12 bg-white/5 px-3 py-3 text-center text-base text-white placeholder:text-[var(--muted-2)] focus:border-[var(--accent)] focus:outline-none"
+                className="gymzo-input num w-full rounded-2xl px-3 py-3 text-center text-base"
               />
             </div>
             <div>
@@ -116,7 +112,7 @@ export function OnboardingSheet() {
                 value={weightKg}
                 onChange={(e) => setWeightKg(e.target.value)}
                 placeholder="۷۵"
-                className="num w-full rounded-2xl border border-white/12 bg-white/5 px-3 py-3 text-center text-base text-white placeholder:text-[var(--muted-2)] focus:border-[var(--accent)] focus:outline-none"
+                className="gymzo-input num w-full rounded-2xl px-3 py-3 text-center text-base"
               />
             </div>
           </div>
@@ -135,9 +131,9 @@ export function OnboardingSheet() {
                     onClick={() => setGoal(g.id)}
                     className="rounded-2xl border px-3 py-2.5 text-xs font-medium transition"
                     style={{
-                      background: active ? 'var(--accent-soft-strong)' : 'rgba(255,255,255,0.04)',
-                      borderColor: active ? 'var(--accent-border)' : 'rgba(255,255,255,0.08)',
-                      color: active ? 'var(--accent)' : 'var(--text-2)',
+                      background: active ? 'var(--accent-soft-strong)' : 'var(--surface-soft)',
+                      borderColor: active ? 'var(--accent-border)' : 'var(--line)',
+                      color: active ? 'var(--accent-text)' : 'var(--text-2)',
                     }}
                   >
                     {g.label}
@@ -154,12 +150,12 @@ export function OnboardingSheet() {
             className="accent-glow-btn inline-flex w-full items-center justify-center gap-2 rounded-full py-3.5 text-sm font-bold transition active:scale-[0.98]"
           >
             <Sparkles className="h-4 w-4" />
-            <span>شروع با Gymzo</span>
+            <span>شروع با GymZo</span>
           </button>
           <button
             type="button"
             onClick={handleSkip}
-            className="py-2 text-xs text-[var(--muted)] transition hover:text-white"
+            className="py-2 text-xs text-[var(--muted)] transition hover:text-[var(--text)]"
           >
             فعلاً رد شدن
           </button>

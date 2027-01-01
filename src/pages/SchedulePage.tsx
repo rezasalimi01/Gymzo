@@ -12,8 +12,8 @@ export function SchedulePage() {
     <div className="space-y-4">
       <header className="flex items-start justify-between gap-3 pt-1">
         <div>
-          <h1 className="flex items-center gap-2 text-xl font-bold text-white">
-            <CalendarDays className="h-5 w-5 text-[var(--accent)]" />
+          <h1 className="flex items-center gap-2 text-xl font-bold text-[var(--text)]">
+            <CalendarDays className="h-5 w-5 text-[var(--accent-text)]" />
             برنامه‌ی هفتگی
           </h1>
           <p className="mt-1 text-xs text-[var(--muted)]">
@@ -24,7 +24,7 @@ export function SchedulePage() {
         <button
           type="button"
           onClick={() => replaceSchedule({ ...DEFAULT_SCHEDULE })}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/12 bg-white/5 px-3.5 py-2 text-xs font-medium text-[var(--text-2)] transition hover:bg-white/12 hover:text-white"
+          className="gymzo-chip-btn inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium"
         >
           <RotateCcw className="h-3.5 w-3.5" />
           <span>چیدمان پیش‌فرض</span>
@@ -53,7 +53,7 @@ export function SchedulePage() {
                 <div
                   className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-xs font-bold"
                   style={{
-                    background: isToday ? 'var(--accent)' : 'rgba(255,255,255,0.06)',
+                    background: isToday ? 'var(--accent)' : 'var(--surface-input)',
                     color: isToday ? 'var(--on-accent)' : 'var(--text-2)',
                   }}
                 >
@@ -61,9 +61,12 @@ export function SchedulePage() {
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-bold text-white">{dayName}</span>
+                    <span className="text-sm font-bold text-[var(--text)]">{dayName}</span>
                     {isToday && (
-                      <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-bold text-[var(--accent)]">
+                      <span
+                        className="rounded-full px-2 py-0.5 text-[10px] font-bold"
+                        style={{ background: 'var(--accent-soft)', color: 'var(--accent-text)' }}
+                      >
                         امروز
                       </span>
                     )}
@@ -78,7 +81,7 @@ export function SchedulePage() {
                 value={assignedId ?? ''}
                 onChange={(e) => setDaySchedule(weekdayIdx, e.target.value || null)}
                 aria-label={`انتخاب تمرین برای ${dayName}`}
-                className="w-full rounded-2xl border border-white/12 bg-[#141713] px-3.5 py-2.5 text-base font-medium text-white focus:border-[var(--accent)] focus:outline-none sm:w-56 sm:text-xs"
+                className="gymzo-select w-full rounded-2xl px-3.5 py-2.5 text-base font-medium focus:border-[var(--accent-text)] focus:outline-none sm:w-56 sm:text-xs"
               >
                 <option value="">استراحت کامل</option>
                 {data.program.days.map((d) => (

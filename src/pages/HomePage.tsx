@@ -7,10 +7,12 @@ import {
   Check,
   Dumbbell,
   Flame,
+  Moon,
   Play,
   Scale,
   Settings,
   Sparkles,
+  Sun,
   Video,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -35,9 +37,11 @@ export function HomePage() {
     videoMetas,
     todayIso,
     todayWorkoutDayId,
+    updateSettings,
     openVideoForExercise,
   } = useApp();
 
+  const isDark = (data.settings.colorMode ?? 'dark') === 'dark';
   const weekDates = useMemo(() => getCurrentIranWeekDates(), []);
   const todayDay = data.program.days.find((d) => d.id === todayWorkoutDayId) ?? null;
   const todaySession = todayWorkoutDayId ? data.sessions[`${todayIso}_${todayWorkoutDayId}`] : undefined;
@@ -57,7 +61,6 @@ export function HomePage() {
 
   const todayPercent = totalSetsToday > 0 ? Math.round((completedSetsToday / totalSetsToday) * 100) : 0;
 
-  // Weekly completion percentage (excluding rest days)
   const weeklyStats = useMemo(() => {
     let planned = 0;
     let done = 0;
@@ -115,7 +118,7 @@ export function HomePage() {
       animate="show"
       className="space-y-4"
     >
-      {/* Top Header mirroring reference style */}
+      {/* Top Header */}
       <motion.header
         variants={itemVariants}
         className="flex items-center justify-between gap-3 pt-1"
@@ -126,13 +129,13 @@ export function HomePage() {
             style={{
               background: 'var(--accent-soft)',
               borderColor: 'var(--accent-border)',
-              color: 'var(--accent)',
+              color: 'var(--accent-text)',
             }}
           >
             {userName.slice(0, 1)}
           </div>
           <div className="min-w-0">
-            <h1 className="truncate text-base font-bold text-white sm:text-lg">
+            <h1 className="truncate text-base font-bold text-[var(--text)] sm:text-lg">
               سلام، {userName}
             </h1>
             <p className="truncate text-xs text-[var(--muted)]">
@@ -141,18 +144,27 @@ export function HomePage() {
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5">
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.88, rotate: 20 }}
+            onClick={() => updateSettings({ colorMode: isDark ? 'light' : 'dark' })}
+            aria-label={isDark ? 'تغییر به حالت روشن' : 'تغییر به حالت تیره'}
+            className="gymzo-chip-btn inline-flex h-10 w-10 items-center justify-center rounded-full backdrop-blur-md"
+          >
+            {isDark ? <Sun className="h-4.5 w-4.5" /> : <Moon className="h-4.5 w-4.5" />}
+          </motion.button>
           <Link
             to="/schedule"
             aria-label="برنامه‌ی هفته"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/6 text-[var(--text-2)] backdrop-blur-md transition hover:bg-white/12 hover:text-white"
+            className="gymzo-chip-btn inline-flex h-10 w-10 items-center justify-center rounded-full backdrop-blur-md"
           >
             <CalendarDays className="h-4.5 w-4.5" />
           </Link>
           <Link
             to="/settings"
             aria-label="تنظیمات و پروفایل"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/6 text-[var(--text-2)] backdrop-blur-md transition hover:bg-white/12 hover:text-white"
+            className="gymzo-chip-btn inline-flex h-10 w-10 items-center justify-center rounded-full backdrop-blur-md"
           >
             <Settings className="h-4.5 w-4.5" />
           </Link>
@@ -161,7 +173,6 @@ export function HomePage() {
 
       {/* Bento Dashboard Grid */}
       <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
-        {/* Highlight Accent Hero Card (like reference 78% Muscle Gain card) */}
         <motion.section
           variants={itemVariants}
           className="accent-hero-card relative flex flex-col justify-between overflow-hidden p-5"
@@ -203,7 +214,6 @@ export function HomePage() {
           </div>
         </motion.section>
 
-        {/* Today's Progress Ring Card */}
         <motion.section
           variants={itemVariants}
           className="glass-card flex flex-col justify-between p-5"
@@ -211,12 +221,12 @@ export function HomePage() {
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3.5">
               <ActivityRing percent={todayPercent} size={68} strokeWidth={7}>
-                <Flame className="h-5 w-5 text-[var(--accent)]" />
+                <Flame className="h-5 w-5 text-[var(--accent-text)]" />
               </ActivityRing>
               <div>
                 <div className="text-xs text-[var(--muted)]">ست‌های انجام‌شده‌ی امروز</div>
                 <div className="mt-1 flex items-baseline gap-1.5">
-                  <span className="num text-3xl font-bold leading-none text-white">
+                  <span className="num text-3xl font-bold leading-none text-[var(--text)]">
                     {completedSetsToday}
                   </span>
                   <span className="num text-xs text-[var(--muted)]">
@@ -233,25 +243,25 @@ export function HomePage() {
           </div>
 
           <div className="mt-5 grid grid-cols-3 gap-2">
-            <div className="rounded-2xl bg-white/[0.04] px-3 py-2.5">
+            <div className="rounded-2xl bg-[var(--surface-soft)] px-3 py-2.5">
               <div className="text-[10.5px] text-[var(--muted)]">جلسات ثبت‌شده</div>
-              <div className="num mt-0.5 text-base font-bold text-white">
+              <div className="num mt-0.5 text-base font-bold text-[var(--text)]">
                 {completedTotalSessions}
               </div>
             </div>
-            <div className="rounded-2xl bg-white/[0.04] px-3 py-2.5">
+            <div className="rounded-2xl bg-[var(--surface-soft)] px-3 py-2.5">
               <div className="text-[10.5px] text-[var(--muted)]">ویدیوی آفلاین</div>
-              <div className="num mt-0.5 flex items-center gap-1 text-base font-bold text-white">
+              <div className="num mt-0.5 flex items-center gap-1 text-base font-bold text-[var(--text)]">
                 {uploadedVideoCount}
-                <Video className="h-3.5 w-3.5 text-[var(--accent)]" />
+                <Video className="h-3.5 w-3.5 text-[var(--accent-text)]" />
               </div>
             </div>
-            <div className="rounded-2xl bg-white/[0.04] px-3 py-2.5">
+            <div className="rounded-2xl bg-[var(--surface-soft)] px-3 py-2.5">
               <div className="flex items-center gap-1 text-[10.5px] text-[var(--muted)]">
                 <Scale className="h-3 w-3" />
                 وزن / BMI
               </div>
-              <div className="num mt-0.5 text-base font-bold text-white">
+              <div className="num mt-0.5 text-base font-bold text-[var(--text)]">
                 {data.profile.weightKg ? `${data.profile.weightKg}` : '—'}
                 {bmi && (
                   <span className="ms-1 text-[10px] font-normal text-[var(--muted)]">
@@ -267,10 +277,10 @@ export function HomePage() {
       {/* 7-Day Interactive Weekly Strip */}
       <motion.section variants={itemVariants} className="glass-card p-4">
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-sm font-bold text-white">تقویم این هفته</h2>
+          <h2 className="text-sm font-bold text-[var(--text)]">تقویم این هفته</h2>
           <Link
             to="/schedule"
-            className="text-xs font-medium text-[var(--accent)] hover:underline"
+            className="text-xs font-bold text-[var(--accent-text)] hover:underline"
           >
             ویرایش روزها
           </Link>
@@ -294,13 +304,13 @@ export function HomePage() {
                   background: wd.isToday
                     ? 'var(--accent-soft-strong)'
                     : isDone
-                      ? 'rgba(255,255,255,0.08)'
-                      : 'rgba(255,255,255,0.03)',
+                      ? 'var(--surface-hover)'
+                      : 'var(--surface-soft)',
                   borderColor: wd.isToday
-                    ? 'var(--accent)'
+                    ? 'var(--accent-border)'
                     : isDone
                       ? 'var(--accent-border)'
-                      : 'rgba(255,255,255,0.06)',
+                      : 'var(--line)',
                 }}
               >
                 <span className="text-[10px] text-[var(--muted)]">
@@ -308,7 +318,7 @@ export function HomePage() {
                 </span>
                 <span
                   className="num my-1 text-sm font-bold"
-                  style={{ color: wd.isToday ? 'var(--accent)' : 'var(--text)' }}
+                  style={{ color: wd.isToday ? 'var(--accent-text)' : 'var(--text)' }}
                 >
                   {wd.jalaliDay}
                 </span>
@@ -317,16 +327,19 @@ export function HomePage() {
                   style={{
                     background: isDone
                       ? 'var(--accent)'
-                      : isRest
-                        ? 'rgba(255,255,255,0.08)'
-                        : 'rgba(255,255,255,0.16)',
+                      : 'var(--surface-hover)',
                     color: isDone ? 'var(--on-accent)' : 'var(--muted)',
                   }}
                 >
                   {isDone ? (
                     <Check className="h-2.5 w-2.5 stroke-[3]" />
                   ) : (
-                    <span className={`h-1.5 w-1.5 rounded-full ${isRest ? 'bg-white/25' : 'bg-[var(--accent)]'}`} />
+                    <span
+                      className="h-1.5 w-1.5 rounded-full"
+                      style={{
+                        background: isRest ? 'var(--muted-2)' : 'var(--accent-text)',
+                      }}
+                    />
                   )}
                 </span>
               </button>
@@ -339,7 +352,7 @@ export function HomePage() {
       <motion.section variants={itemVariants} className="glass-card p-4 sm:p-5">
         <div className="mb-3.5 flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="truncate text-sm font-bold text-white">
+            <h2 className="truncate text-sm font-bold text-[var(--text)]">
               {todayDay ? `تمرین امروز: ${todayDay.title}` : 'امروز روز استراحت است'}
             </h2>
             <p className="mt-0.5 truncate text-xs text-[var(--muted)]">
@@ -369,7 +382,7 @@ export function HomePage() {
               return (
                 <div
                   key={ex.id}
-                  className="flex items-center justify-between gap-3 rounded-2xl border border-white/6 bg-white/[0.03] px-3.5 py-2.5 transition hover:bg-white/[0.06]"
+                  className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface-soft)] px-3.5 py-2.5 transition hover:bg-[var(--surface-hover)]"
                 >
                   <button
                     type="button"
@@ -379,14 +392,14 @@ export function HomePage() {
                     <span
                       className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-bold"
                       style={{
-                        background: isAllDone ? 'var(--accent)' : 'rgba(255,255,255,0.06)',
+                        background: isAllDone ? 'var(--accent)' : 'var(--surface-hover)',
                         color: isAllDone ? 'var(--on-accent)' : 'var(--text-2)',
                       }}
                     >
                       {isAllDone ? <Check className="h-4 w-4 stroke-[3]" /> : <span className="num">{ex.sets}</span>}
                     </span>
                     <div className="min-w-0">
-                      <div className="truncate text-xs font-bold text-white sm:text-sm">
+                      <div className="truncate text-xs font-bold text-[var(--text)] sm:text-sm">
                         {ex.name}
                       </div>
                       <div className="num truncate text-[11px] text-[var(--muted)]">
@@ -401,9 +414,9 @@ export function HomePage() {
                     aria-label={`ویدیوی ${ex.name}`}
                     className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition active:scale-90"
                     style={{
-                      background: hasLocal ? 'var(--accent-soft-strong)' : 'rgba(255,255,255,0.05)',
-                      borderColor: hasLocal ? 'var(--accent-border)' : 'rgba(255,255,255,0.1)',
-                      color: hasLocal ? 'var(--accent)' : 'var(--text-2)',
+                      background: hasLocal ? 'var(--accent-soft-strong)' : 'var(--surface-input)',
+                      borderColor: hasLocal ? 'var(--accent-border)' : 'var(--line)',
+                      color: hasLocal ? 'var(--accent-text)' : 'var(--text-2)',
                     }}
                   >
                     <Play className="ms-0.5 h-3.5 w-3.5 fill-current" />
@@ -416,7 +429,7 @@ export function HomePage() {
               <button
                 type="button"
                 onClick={() => navigate(`/workout/${todayDay.id}`)}
-                className="num w-full rounded-2xl border border-white/8 bg-white/[0.03] py-2.5 text-xs font-medium text-[var(--accent)] transition hover:bg-white/[0.07]"
+                className="num w-full rounded-2xl border border-[var(--line)] bg-[var(--surface-soft)] py-2.5 text-xs font-bold text-[var(--accent-text)] transition hover:bg-[var(--surface-hover)]"
               >
                 مشاهده‌ی همه‌ی {todayDay.exercises.length} تمرین امروز
               </button>

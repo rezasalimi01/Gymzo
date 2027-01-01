@@ -11,8 +11,7 @@ export function HistoryPage() {
   const [newWeight, setNewWeight] = useState(data.profile.weightKg ? String(data.profile.weightKg) : '');
 
   const allSessions = useMemo(
-    () =>
-      Object.values(data.sessions).sort((a, b) => b.isoDate.localeCompare(a.isoDate)),
+    () => Object.values(data.sessions).sort((a, b) => b.isoDate.localeCompare(a.isoDate)),
     [data.sessions],
   );
 
@@ -41,8 +40,8 @@ export function HistoryPage() {
   return (
     <div className="space-y-4">
       <header className="pt-1">
-        <h1 className="flex items-center gap-2 text-xl font-bold text-white">
-          <History className="h-5 w-5 text-[var(--accent)]" />
+        <h1 className="flex items-center gap-2 text-xl font-bold text-[var(--text)]">
+          <History className="h-5 w-5 text-[var(--accent-text)]" />
           تاریخچه و تقویم شمسی
         </h1>
         <p className="mt-1 text-xs text-[var(--muted)]">
@@ -51,27 +50,25 @@ export function HistoryPage() {
       </header>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        {/* Kashi Jalali Calendar */}
         <PersianCalendarCard
           selectedIso={selectedIso}
           onSelectIso={setSelectedIso}
           highlightedDates={highlightedDates}
         />
 
-        {/* Selected Day Details + Weight Logger */}
         <div className="space-y-4">
           <section className="glass-card p-4">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-sm font-bold text-white">
+              <h2 className="text-sm font-bold text-[var(--text)]">
                 {formatJalaliFull(selectedIso)}
               </h2>
-              <span className="num rounded-full bg-white/6 px-2.5 py-0.5 text-[11px] text-[var(--muted)]">
+              <span className="num rounded-full bg-[var(--surface-input)] px-2.5 py-0.5 text-[11px] text-[var(--muted)]">
                 {selectedDaySessions.length} جلسه
               </span>
             </div>
 
             {selectedDaySessions.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-white/10 py-6 text-center text-xs text-[var(--muted)]">
+              <div className="rounded-2xl border border-dashed border-[var(--line-strong)] py-6 text-center text-xs text-[var(--muted)]">
                 برای این تاریخ جلسه‌ای ثبت نشده است.
               </div>
             ) : (
@@ -84,15 +81,15 @@ export function HistoryPage() {
                   return (
                     <div
                       key={sess.id}
-                      className="rounded-2xl border border-white/8 bg-white/[0.04] p-3.5"
+                      className="rounded-2xl border border-[var(--line)] bg-[var(--surface-soft)] p-3.5"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-sm font-bold text-white">{sess.workoutTitle}</span>
+                        <span className="text-sm font-bold text-[var(--text)]">{sess.workoutTitle}</span>
                         <span
                           className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold"
                           style={{
-                            background: sess.completed ? 'var(--accent-soft-strong)' : 'rgba(255,255,255,0.08)',
-                            color: sess.completed ? 'var(--accent)' : 'var(--muted)',
+                            background: sess.completed ? 'var(--accent-soft-strong)' : 'var(--surface-hover)',
+                            color: sess.completed ? 'var(--accent-text)' : 'var(--muted)',
                           }}
                         >
                           <CheckCircle2 className="h-3 w-3" />
@@ -109,12 +106,11 @@ export function HistoryPage() {
             )}
           </section>
 
-          {/* Weight Progress Card */}
           <section className="glass-card p-4">
             <div className="mb-3 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Scale className="h-4 w-4 text-[var(--accent)]" />
-                <h2 className="text-sm font-bold text-white">ثبت و روند وزن</h2>
+                <Scale className="h-4 w-4 text-[var(--accent-text)]" />
+                <h2 className="text-sm font-bold text-[var(--text)]">ثبت و روند وزن</h2>
               </div>
               {weightValues.length > 0 && (
                 <MiniBarChart values={weightValues} activeIndex={weightValues.length - 1} height={32} />
@@ -131,7 +127,7 @@ export function HistoryPage() {
                 value={newWeight}
                 onChange={(e) => setNewWeight(e.target.value)}
                 placeholder="وزن (کیلوگرم)"
-                className="num flex-1 rounded-2xl border border-white/12 bg-white/5 px-3.5 py-2.5 text-base text-white placeholder:text-[var(--muted-2)] focus:border-[var(--accent)] focus:outline-none sm:text-sm"
+                className="gymzo-input num flex-1 rounded-2xl px-3.5 py-2.5 text-base sm:text-sm"
               />
               <button
                 type="submit"
@@ -147,9 +143,9 @@ export function HistoryPage() {
                 {data.weightHistory.slice(-5).reverse().map((w) => (
                   <span
                     key={w.id}
-                    className="num rounded-full border border-white/8 bg-white/[0.04] px-3 py-1 text-[11px] text-[var(--text-2)]"
+                    className="num rounded-full border border-[var(--line)] bg-[var(--surface-soft)] px-3 py-1 text-[11px] text-[var(--text-2)]"
                   >
-                    {formatJalaliShort(w.isoDate)}: <b className="text-white">{w.weightKg}</b> kg
+                    {formatJalaliShort(w.isoDate)}: <b className="text-[var(--text)]">{w.weightKg}</b> kg
                   </span>
                 ))}
               </div>
@@ -158,10 +154,9 @@ export function HistoryPage() {
         </div>
       </div>
 
-      {/* Recent Sessions List */}
       {allSessions.length > 0 && (
         <section className="glass-card p-4">
-          <h2 className="mb-3 text-sm font-bold text-white">آخرین جلسات ثبت‌شده</h2>
+          <h2 className="mb-3 text-sm font-bold text-[var(--text)]">آخرین جلسات ثبت‌شده</h2>
           <div className="space-y-2">
             {allSessions.slice(0, 10).map((sess) => {
               const setsDone = Object.values(sess.exercises).reduce(
@@ -173,15 +168,15 @@ export function HistoryPage() {
                   key={sess.id}
                   type="button"
                   onClick={() => setSelectedIso(sess.isoDate)}
-                  className="flex w-full items-center justify-between gap-3 rounded-2xl border border-white/6 bg-white/[0.03] px-3.5 py-2.5 text-start transition hover:bg-white/[0.07]"
+                  className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface-soft)] px-3.5 py-2.5 text-start transition hover:bg-[var(--surface-hover)]"
                 >
                   <div className="min-w-0">
-                    <div className="truncate text-xs font-bold text-white">{sess.workoutTitle}</div>
+                    <div className="truncate text-xs font-bold text-[var(--text)]">{sess.workoutTitle}</div>
                     <div className="mt-0.5 text-[11px] text-[var(--muted)]">
                       {formatJalaliShort(sess.isoDate)}
                     </div>
                   </div>
-                  <span className="num shrink-0 rounded-full bg-white/8 px-2.5 py-1 text-[11px] font-medium text-[var(--accent)]">
+                  <span className="num shrink-0 rounded-full bg-[var(--surface-input)] px-2.5 py-1 text-[11px] font-bold text-[var(--accent-text)]">
                     {setsDone} ست
                   </span>
                 </button>

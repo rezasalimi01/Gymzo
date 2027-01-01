@@ -4,7 +4,8 @@ import type {
   StoredAppData,
 } from '../types/gym';
 import { DEFAULT_PROGRAM, DEFAULT_SCHEDULE } from '../data/defaultProgram';
-import { DEFAULT_ACCENT_HEX } from './theme';
+import { DEFAULT_ACCENT_HEX, DEFAULT_COLOR_MODE } from './theme';
+import { formatJalali, toEnDigits } from '@kashi-ui/persian';
 
 const DB_NAME = 'gymzo-offline-db';
 const DB_VERSION = 1;
@@ -33,7 +34,9 @@ export function createDefaultAppData(): StoredAppData {
     },
     settings: {
       accentHex: DEFAULT_ACCENT_HEX,
+      colorMode: DEFAULT_COLOR_MODE,
       autoStartRestTimer: true,
+      autoStartExerciseTimer: true,
       soundEnabled: true,
       vibrationEnabled: true,
     },
@@ -69,6 +72,50 @@ function openDb(): Promise<IDBDatabase> {
   return dbPromise;
 }
 
+function parseDurationFallback(repsText?: string): number | undefined {
+  if (!repsText) return undefined;
+  const norm = toEnDigits(repsText);
+  const minMatch = norm.match(/(\d+(?:\.\d+)?)\s*(?:دقیقه|min)/i);
+  if (minMatch) return Math.round(parseFloat(minMatch[1]) * 60);
+  const secMatch = norm.match(/(\d+(?:\.\d+)?)\s*(?:ثانیه|sec)/i);
+  if (secMatch) return Math.round(parseFloat(secMatch[1]));
+  return undefined;
+}
+
+function normalizeLoadedData(raw: StoredAppData): StoredAppData {
+  const defaults = createDefaultAppData();
+  const defaultDurationById = new Map<string, number>();
+  for (const day of defaults.program.days) {
+    for (const ex of day.exercises) {
+      if (ex.durationSeconds) defaultDurationById.set(ex.id, ex.durationSeconds);
+    }
+  }
+
+  const normalizedProgram = raw.program?.days
+    ? {
+        ...raw.program,
+        days: raw.program.days.map((day) => ({
+          ...day,
+          exercises: day.exercises.map((ex) => {
+            if (ex.isTimed && !ex.durationSeconds) {
+              const inferred = defaultDurationById.get(ex.id) ?? parseDurationFallback(ex.repsText);
+              return inferred ? { ...ex, durationSeconds: inferred } : ex;
+            }
+            return ex;
+          }),
+        })),
+      }
+    : defaults.program;
+
+  return {
+    ...defaults,
+    ...raw,
+    profile: { ...defaults.profile, ...(raw.profile ?? {}) },
+    settings: { ...defaults.settings, ...(raw.settings ?? {}) },
+    program: normalizedProgram,
+  };
+}
+
 /** Fast synchronous read so theme & initial shell render immediately with zero flash */
 export function loadFastSnapshot(): StoredAppData | null {
   try {
@@ -76,7 +123,7 @@ export function loadFastSnapshot(): StoredAppData | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as StoredAppData;
     if (!parsed || typeof parsed !== 'object' || !parsed.program) return null;
-    return parsed;
+    return normalizeLoadedData(parsed);
   } catch {
     return null;
   }
@@ -102,8 +149,9 @@ export async function loadAppData(): Promise<StoredAppData> {
     });
 
     if (record && record.program) {
-      saveFastSnapshot(record);
-      return record;
+      const normalized = normalizeLoadedData(record);
+      saveFastSnapshot(normalized);
+      return normalized;
     }
 
     const snap = loadFastSnapshot();
@@ -275,21 +323,36 @@ export async function estimateStorageUsage(): Promise<{
 }
 
 export function buildBackupPayload(data: StoredAppData): BackupPayload {
+  const now = new Date();
   return {
-    app: 'Gymzo',
+    app: 'GymZo',
     schemaVersion: 1,
-    exportedAt: new Date().toISOString(),
+    exportedAt: now.toISOString(),
+    exportedAtJalali: formatJalali(now, { style: 'full' }),
     data,
   };
 }
 
+export function buildBackupFilename(now: Date = new Date()): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const y = now.getFullYear();
+  const m = pad(now.getMonth() + 1);
+  const d = pad(now.getDate());
+  const hh = pad(now.getHours());
+  const mm = pad(now.getMinutes());
+  return `gymzo-backup-${y}-${m}-${d}_${hh}-${mm}.json`;
+}
+
 export function parseBackupJson(rawText: string): StoredAppData {
   const parsed = JSON.parse(rawText) as BackupPayload | StoredAppData;
-  const candidate = 'app' in parsed && parsed.app === 'Gymzo' ? parsed.data : (parsed as StoredAppData);
+  const candidate =
+    'app' in parsed && (parsed.app === 'GymZo' || parsed.app === 'Gymzo')
+      ? parsed.data
+      : (parsed as StoredAppData);
 
   if (!candidate || typeof candidate !== 'object' || !candidate.program || !candidate.schedule) {
     throw new Error('ساختار فایل پشتیبان معتبر نیست.');
   }
 
-  return candidate;
+  return normalizeLoadedData(candidate);
 }

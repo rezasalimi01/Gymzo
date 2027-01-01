@@ -27,7 +27,7 @@ import {
   saveAppData,
   saveExerciseVideo,
 } from '../lib/storage';
-import { applyAccentTheme } from '../lib/theme';
+import { applyTheme } from '../lib/theme';
 import { getIranWeekdayIndex, getTodayIso } from '../lib/jalali';
 
 export interface ToastItem {
@@ -39,6 +39,7 @@ export interface ToastItem {
 export interface RestTimerState {
   active: boolean;
   running: boolean;
+  kind: 'rest' | 'exercise';
   totalSeconds: number;
   remainingSeconds: number;
   label: string;
@@ -82,7 +83,8 @@ interface AppContextValue {
   removeExerciseVideo: (exerciseId: string) => Promise<void>;
   wipeAllVideos: () => Promise<void>;
 
-  startRestTimer: (seconds: number, label: string) => void;
+  startRestTimer: (seconds: number, label: string, kind?: 'rest' | 'exercise') => void;
+  startExerciseTimer: (exercise: Exercise) => void;
   adjustRestTimer: (deltaSeconds: number) => void;
   toggleRestTimerPause: () => void;
   stopRestTimer: () => void;
@@ -125,6 +127,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [restTimer, setRestTimer] = useState<RestTimerState>({
     active: false,
     running: false,
+    kind: 'rest',
     totalSeconds: 60,
     remainingSeconds: 60,
     label: '',
@@ -133,10 +136,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const dataRef = useRef(data);
   dataRef.current = data;
 
-  // Apply accent color immediately on mount & every change
+  // Apply accent color + light/dark mode immediately on mount & every change
   useEffect(() => {
-    applyAccentTheme(data.settings.accentHex);
-  }, [data.settings.accentHex]);
+    applyTheme(data.settings.accentHex, data.settings.colorMode ?? 'dark');
+  }, [data.settings.accentHex, data.settings.colorMode]);
 
   // Hydrate from IndexedDB once on boot
   useEffect(() => {
@@ -145,7 +148,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const [loaded, metas] = await Promise.all([loadAppData(), listAllVideoMetas()]);
       if (!alive) return;
       setData(loaded);
-      applyAccentTheme(loaded.settings.accentHex);
+      applyTheme(loaded.settings.accentHex, loaded.settings.colorMode ?? 'dark');
       setVideoMetas(metas);
       setReady(true);
     })();
@@ -188,7 +191,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           if (dataRef.current.settings.vibrationEnabled && 'vibrate' in navigator) {
             navigator.vibrate?.([140, 80, 140]);
           }
-          showToast('زمان استراحت تمام شد؛ آماده‌ی ست بعدی!', 'success');
+          showToast(
+            prev.kind === 'exercise'
+              ? `زمان حرکت «${prev.label}» تمام شد!`
+              : 'زمان استراحت تمام شد؛ آماده‌ی ست بعدی!',
+            'success',
+          );
           return { ...prev, active: false, running: false, remainingSeconds: 0 };
         }
         return { ...prev, remainingSeconds: prev.remainingSeconds - 1 };
@@ -197,16 +205,28 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return () => window.clearInterval(id);
   }, [restTimer.active, restTimer.running, showToast]);
 
-  const startRestTimer = useCallback((seconds: number, label: string) => {
-    const safe = Math.max(10, Math.round(seconds));
-    setRestTimer({
-      active: true,
-      running: true,
-      totalSeconds: safe,
-      remainingSeconds: safe,
-      label,
-    });
-  }, []);
+  const startRestTimer = useCallback(
+    (seconds: number, label: string, kind: 'rest' | 'exercise' = 'rest') => {
+      const safe = Math.max(5, Math.round(seconds));
+      setRestTimer({
+        active: true,
+        running: true,
+        kind,
+        totalSeconds: safe,
+        remainingSeconds: safe,
+        label,
+      });
+    },
+    [],
+  );
+
+  const startExerciseTimer = useCallback(
+    (exercise: Exercise) => {
+      if (!exercise.durationSeconds) return;
+      startRestTimer(exercise.durationSeconds, exercise.name, 'exercise');
+    },
+    [startRestTimer],
+  );
 
   const adjustRestTimer = useCallback((deltaSeconds: number) => {
     setRestTimer((prev) => {
@@ -531,7 +551,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     async (incoming: StoredAppData) => {
       setData(incoming);
       await saveAppData(incoming);
-      applyAccentTheme(incoming.settings.accentHex);
+      applyTheme(incoming.settings.accentHex, incoming.settings.colorMode ?? 'dark');
       showToast('پشتیبان با موفقیت بازیابی شد.', 'success');
     },
     [showToast],
@@ -577,6 +597,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     removeExerciseVideo,
     wipeAllVideos,
     startRestTimer,
+    startExerciseTimer,
     adjustRestTimer,
     toggleRestTimerPause,
     stopRestTimer,

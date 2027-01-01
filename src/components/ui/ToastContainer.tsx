@@ -8,13 +8,13 @@ export function ToastContainer() {
   return (
     <div
       aria-live="polite"
-      className="fixed inset-x-0 bottom-24 z-[60] flex flex-col items-center gap-2 px-4 lg:bottom-6 pointer-events-none"
+      className="pointer-events-none fixed inset-x-0 bottom-24 z-[60] flex flex-col items-center gap-2 px-4 lg:bottom-6"
     >
       <AnimatePresence>
         {toasts.map((t) => {
           const icon =
             t.tone === 'success' ? (
-              <CheckCircle2 className="h-4 w-4 text-[var(--accent)]" />
+              <CheckCircle2 className="h-4 w-4 text-[var(--accent-text)]" />
             ) : t.tone === 'danger' ? (
               <AlertCircle className="h-4 w-4 text-[var(--danger)]" />
             ) : t.tone === 'warning' ? (
@@ -31,7 +31,7 @@ export function ToastContainer() {
               initial={{ opacity: 0, y: 18, scale: 0.94 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 10, scale: 0.94 }}
-              className="glass-nav pointer-events-auto flex max-w-sm items-center gap-2 rounded-full px-4 py-2.5 text-xs font-medium text-white"
+              className="glass-nav pointer-events-auto flex max-w-sm items-center gap-2 rounded-full px-4 py-2.5 text-xs font-medium text-[var(--text)]"
             >
               {icon}
               <span>{t.message}</span>

@@ -1,25 +1,29 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   Check,
   Download,
   HardDrive,
+  Moon,
   Palette,
   RotateCcw,
   Settings,
   Smartphone,
+  Sun,
   Trash2,
   Upload,
   User,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { ACCENT_PRESETS, normalizeHex } from '../lib/theme';
+import { ACCENT_PRESETS, getContrastText, normalizeHex } from '../lib/theme';
 import {
+  buildBackupFilename,
   buildBackupPayload,
   estimateStorageUsage,
   parseBackupJson,
 } from '../lib/storage';
 import { formatBytes } from '../lib/jalali';
-import type { FitnessGoal } from '../types/gym';
+import type { ColorMode, FitnessGoal } from '../types/gym';
 
 const GOALS: Array<{ id: FitnessGoal; label: string }> = [
   { id: 'muscle_gain', label: 'عضله‌سازی' },
@@ -67,6 +71,8 @@ export function SettingsPage() {
     return w / (h * h);
   }, [heightCm, weightKg]);
 
+  const colorMode: ColorMode = data.settings.colorMode ?? 'dark';
+
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
     updateProfile({
@@ -80,15 +86,17 @@ export function SettingsPage() {
   };
 
   const handleExport = () => {
+    const now = new Date();
     const payload = buildBackupPayload(data);
+    const filename = buildBackupFilename(now);
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `gymzo-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = filename;
     a.click();
     URL.revokeObjectURL(url);
-    showToast('فایل پشتیبان دانلود شد.', 'success');
+    showToast(`پشتیبان با نام ${filename} دانلود شد.`, 'success');
   };
 
   const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -112,77 +120,124 @@ export function SettingsPage() {
   return (
     <div className="space-y-4">
       <header className="pt-1">
-        <h1 className="flex items-center gap-2 text-xl font-bold text-white">
-          <Settings className="h-5 w-5 text-[var(--accent)]" />
+        <h1 className="flex items-center gap-2 text-xl font-bold text-[var(--text)]">
+          <Settings className="h-5 w-5 text-[var(--accent-text)]" />
           تنظیمات و پروفایل
         </h1>
         <p className="mt-1 text-xs text-[var(--muted)]">
-          شخصی‌سازی رنگ اصلی، مشخصات بدنی، مدیریت فضای آفلاین و پشتیبان‌گیری.
+          تغییر حالت روشن/تیره، رنگ اصلی، مشخصات بدنی، فضای آفلاین و پشتیبان‌گیری.
         </p>
       </header>
 
-      {/* Dynamic Accent Color Customizer */}
-      <section className="glass-card space-y-3.5 p-5">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2 text-sm font-bold text-white">
-            <Palette className="h-4 w-4 text-[var(--accent)]" />
-            رنگ اصلی رابط کاربری
+      {/* Theme Mode (Dark / Light) + Dynamic Accent Color */}
+      <section className="glass-card space-y-4 p-5">
+        <div className="space-y-2.5">
+          <h2 className="flex items-center gap-2 text-sm font-bold text-[var(--text)]">
+            {colorMode === 'dark' ? (
+              <Moon className="h-4 w-4 text-[var(--accent-text)]" />
+            ) : (
+              <Sun className="h-4 w-4 text-[var(--accent-text)]" />
+            )}
+            حالت نمایش (تیره / روشن)
           </h2>
-          <span className="ltr num-en rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[11px] text-[var(--text-2)]">
-            {normalizeHex(data.settings.accentHex)}
-          </span>
-        </div>
 
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {ACCENT_PRESETS.map((p) => {
-            const active = normalizeHex(data.settings.accentHex) === normalizeHex(p.hex);
-            return (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => updateSettings({ accentHex: p.hex })}
-                className="flex items-center gap-2.5 rounded-2xl border p-2.5 text-start transition active:scale-95"
-                style={{
-                  background: active ? 'rgba(255,255,255,0.09)' : 'rgba(255,255,255,0.03)',
-                  borderColor: active ? p.hex : 'rgba(255,255,255,0.08)',
-                }}
-              >
-                <span
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
-                  style={{ background: p.hex, color: '#090b07' }}
+          <div className="relative grid grid-cols-2 gap-1 rounded-2xl border border-[var(--line)] bg-[var(--surface-input)] p-1">
+            {(
+              [
+                { id: 'dark' as ColorMode, label: 'تیره (پیش‌فرض)', icon: Moon },
+                { id: 'light' as ColorMode, label: 'روشن', icon: Sun },
+              ] as const
+            ).map((opt) => {
+              const Icon = opt.icon;
+              const active = colorMode === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => updateSettings({ colorMode: opt.id })}
+                  className="relative flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-bold transition-colors"
+                  style={{ color: active ? 'var(--on-accent)' : 'var(--text-2)' }}
                 >
-                  {active && <Check className="h-4 w-4 stroke-[3]" />}
-                </span>
-                <div className="min-w-0">
-                  <div className="truncate text-xs font-bold text-white">{p.name}</div>
-                  <div className="truncate text-[10px] text-[var(--muted)]">{p.swatchLabel}</div>
-                </div>
-              </button>
-            );
-          })}
+                  {active && (
+                    <motion.span
+                      layoutId="color-mode-pill"
+                      transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                      className="accent-glow-btn absolute inset-0 rounded-xl"
+                    />
+                  )}
+                  <Icon className="relative z-10 h-4 w-4" />
+                  <span className="relative z-10">{opt.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <label className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-xs text-[var(--text-2)]">
-          <span>انتخاب رنگ دلخواه</span>
-          <input
-            type="color"
-            value={normalizeHex(data.settings.accentHex)}
-            onChange={(e) => updateSettings({ accentHex: e.target.value })}
-            aria-label="رنگ دلخواه"
-            className="h-8 w-12 cursor-pointer rounded-lg border-0 bg-transparent"
-          />
-        </label>
+        <div className="border-t border-[var(--line)] pt-4">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 text-sm font-bold text-[var(--text)]">
+              <Palette className="h-4 w-4 text-[var(--accent-text)]" />
+              رنگ اصلی رابط کاربری
+            </h2>
+            <span className="ltr num-en rounded-full border border-[var(--line)] bg-[var(--surface-input)] px-2.5 py-0.5 text-[11px] text-[var(--text-2)]">
+              {normalizeHex(data.settings.accentHex)}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {ACCENT_PRESETS.map((p) => {
+              const active = normalizeHex(data.settings.accentHex) === normalizeHex(p.hex);
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => updateSettings({ accentHex: p.hex })}
+                  className="flex items-center gap-2.5 rounded-2xl border p-2.5 text-start transition active:scale-95"
+                  style={{
+                    background: active ? 'var(--surface-hover)' : 'var(--surface-soft)',
+                    borderColor: active ? 'var(--accent-text)' : 'var(--line)',
+                  }}
+                >
+                  <span
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full shadow-sm"
+                    style={{ background: p.hex, color: getContrastText(p.hex) }}
+                  >
+                    {active && <Check className="h-4 w-4 stroke-[3]" />}
+                  </span>
+                  <div className="min-w-0">
+                    <div className="truncate text-xs font-bold text-[var(--text)]">{p.name}</div>
+                    <div className="truncate text-[10px] text-[var(--muted)]">{p.swatchLabel}</div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          <label className="mt-2.5 flex items-center justify-between gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface-soft)] px-3.5 py-2.5 text-xs text-[var(--text-2)]">
+            <span>انتخاب رنگ دلخواه</span>
+            <input
+              type="color"
+              value={normalizeHex(data.settings.accentHex)}
+              onChange={(e) => updateSettings({ accentHex: e.target.value })}
+              aria-label="رنگ دلخواه"
+              className="h-8 w-12 cursor-pointer rounded-lg border-0 bg-transparent"
+            />
+          </label>
+        </div>
       </section>
 
       {/* Profile Editor */}
       <section className="glass-card p-5">
         <div className="mb-3.5 flex items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2 text-sm font-bold text-white">
-            <User className="h-4 w-4 text-[var(--accent)]" />
+          <h2 className="flex items-center gap-2 text-sm font-bold text-[var(--text)]">
+            <User className="h-4 w-4 text-[var(--accent-text)]" />
             مشخصات فردی
           </h2>
           {bmi && (
-            <span className="num rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--accent)]">
+            <span
+              className="num rounded-full px-2.5 py-0.5 text-[11px] font-bold"
+              style={{ background: 'var(--accent-soft)', color: 'var(--accent-text)' }}
+            >
               BMI: {bmi.toFixed(1)}
             </span>
           )}
@@ -196,7 +251,7 @@ export function SettingsPage() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="نام شما"
-              className="w-full rounded-2xl border border-white/12 bg-white/5 px-3.5 py-2.5 text-base text-white focus:border-[var(--accent)] focus:outline-none sm:text-sm"
+              className="gymzo-input w-full rounded-2xl px-3.5 py-2.5 text-base sm:text-sm"
             />
           </div>
 
@@ -208,7 +263,7 @@ export function SettingsPage() {
                 inputMode="numeric"
                 value={age}
                 onChange={(e) => setAge(e.target.value)}
-                className="num w-full rounded-2xl border border-white/12 bg-white/5 px-3 py-2.5 text-center text-base text-white focus:border-[var(--accent)] focus:outline-none sm:text-sm"
+                className="gymzo-input num w-full rounded-2xl px-3 py-2.5 text-center text-base sm:text-sm"
               />
             </div>
             <div>
@@ -218,7 +273,7 @@ export function SettingsPage() {
                 inputMode="numeric"
                 value={heightCm}
                 onChange={(e) => setHeightCm(e.target.value)}
-                className="num w-full rounded-2xl border border-white/12 bg-white/5 px-3 py-2.5 text-center text-base text-white focus:border-[var(--accent)] focus:outline-none sm:text-sm"
+                className="gymzo-input num w-full rounded-2xl px-3 py-2.5 text-center text-base sm:text-sm"
               />
             </div>
             <div>
@@ -229,7 +284,7 @@ export function SettingsPage() {
                 step="0.1"
                 value={weightKg}
                 onChange={(e) => setWeightKg(e.target.value)}
-                className="num w-full rounded-2xl border border-white/12 bg-white/5 px-3 py-2.5 text-center text-base text-white focus:border-[var(--accent)] focus:outline-none sm:text-sm"
+                className="gymzo-input num w-full rounded-2xl px-3 py-2.5 text-center text-base sm:text-sm"
               />
             </div>
           </div>
@@ -244,9 +299,9 @@ export function SettingsPage() {
                   onClick={() => setGoal(g.id)}
                   className="rounded-xl border px-2.5 py-2 text-xs font-medium transition"
                   style={{
-                    background: active ? 'var(--accent-soft-strong)' : 'rgba(255,255,255,0.03)',
-                    borderColor: active ? 'var(--accent-border)' : 'rgba(255,255,255,0.08)',
-                    color: active ? 'var(--accent)' : 'var(--text-2)',
+                    background: active ? 'var(--accent-soft-strong)' : 'var(--surface-soft)',
+                    borderColor: active ? 'var(--accent-border)' : 'var(--line)',
+                    color: active ? 'var(--accent-text)' : 'var(--text-2)',
                   }}
                 >
                   {g.label}
@@ -266,37 +321,42 @@ export function SettingsPage() {
 
       {/* Workout Toggles */}
       <section className="glass-card space-y-2.5 p-5">
-        <h2 className="mb-1 text-sm font-bold text-white">تنظیمات اجرا در باشگاه</h2>
+        <h2 className="mb-1 text-sm font-bold text-[var(--text)]">تنظیمات اجرا در باشگاه</h2>
         {[
+          {
+            key: 'autoStartExerciseTimer' as const,
+            label: 'شروع خودکار تایمر برای حرکت‌های زمان‌دار',
+          },
           {
             key: 'autoStartRestTimer' as const,
             label: 'شروع خودکار تایمر استراحت بعد از تیک ست',
           },
           {
             key: 'soundEnabled' as const,
-            label: 'پخش صدای ملایم هنگام اتمام استراحت',
+            label: 'پخش صدای ملایم هنگام اتمام تایمر',
           },
           {
             key: 'vibrationEnabled' as const,
             label: 'لرزش لمسی کوتاه در موبایل',
           },
         ].map((item) => {
-          const checked = data.settings[item.key];
+          const checked = Boolean(data.settings[item.key] ?? (item.key === 'autoStartExerciseTimer'));
           return (
             <button
               key={item.key}
               type="button"
               onClick={() => updateSettings({ [item.key]: !checked })}
-              className="flex w-full items-center justify-between gap-3 rounded-2xl border border-white/8 bg-white/[0.03] px-3.5 py-3 text-start text-xs text-[var(--text-2)] transition hover:bg-white/[0.06]"
+              className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface-soft)] px-3.5 py-3 text-start text-xs text-[var(--text-2)] transition hover:bg-[var(--surface-hover)]"
             >
               <span>{item.label}</span>
               <span
                 className="flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors"
-                style={{ background: checked ? 'var(--accent)' : 'rgba(255,255,255,0.14)' }}
+                style={{ background: checked ? 'var(--accent)' : 'var(--bar-muted)' }}
               >
                 <span
-                  className="h-5 w-5 rounded-full bg-[#090b07] shadow transition-transform"
+                  className="h-5 w-5 rounded-full shadow transition-transform"
                   style={{
+                    background: checked ? 'var(--on-accent)' : 'var(--bg-elevated)',
                     transform: checked ? 'translateX(-20px)' : 'translateX(0)',
                   }}
                 />
@@ -308,21 +368,21 @@ export function SettingsPage() {
 
       {/* Offline Video Storage & Backup */}
       <section className="glass-card space-y-3.5 p-5">
-        <h2 className="flex items-center gap-2 text-sm font-bold text-white">
-          <HardDrive className="h-4 w-4 text-[var(--accent)]" />
+        <h2 className="flex items-center gap-2 text-sm font-bold text-[var(--text)]">
+          <HardDrive className="h-4 w-4 text-[var(--accent-text)]" />
           حافظه‌ی آفلاین و پشتیبان‌گیری
         </h2>
 
         <div className="grid grid-cols-2 gap-2.5">
-          <div className="rounded-2xl bg-white/[0.04] p-3">
+          <div className="rounded-2xl bg-[var(--surface-soft)] p-3">
             <div className="text-[11px] text-[var(--muted)]">ویدیوهای ذخیره‌شده</div>
-            <div className="num mt-1 text-base font-bold text-white">
+            <div className="num mt-1 text-base font-bold text-[var(--text)]">
               {videoCount} فایل ({formatBytes(videosTotalBytes)})
             </div>
           </div>
-          <div className="rounded-2xl bg-white/[0.04] p-3">
+          <div className="rounded-2xl bg-[var(--surface-soft)] p-3">
             <div className="text-[11px] text-[var(--muted)]">وضعیت نگهداری</div>
-            <div className="mt-1 text-xs font-bold text-[var(--accent)]">
+            <div className="mt-1 text-xs font-bold text-[var(--accent-text)]">
               {storageInfo.persisted ? 'پایدار (محافظت‌شده)' : 'عادی مرورگر'}
             </div>
             {storageInfo.quotaBytes > 0 && (
@@ -345,17 +405,17 @@ export function SettingsPage() {
           <button
             type="button"
             onClick={handleExport}
-            className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/12 bg-white/6 px-4 py-3 text-xs font-bold text-white transition hover:bg-white/12"
+            className="gymzo-chip-btn inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-xs font-bold"
           >
-            <Download className="h-4 w-4 text-[var(--accent)]" />
+            <Download className="h-4 w-4 text-[var(--accent-text)]" />
             <span>دانلود پشتیبان (JSON)</span>
           </button>
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/12 bg-white/6 px-4 py-3 text-xs font-bold text-white transition hover:bg-white/12"
+            className="gymzo-chip-btn inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-xs font-bold"
           >
-            <Upload className="h-4 w-4 text-[var(--accent)]" />
+            <Upload className="h-4 w-4 text-[var(--accent-text)]" />
             <span>بازیابی پشتیبان</span>
           </button>
         </div>
@@ -382,7 +442,7 @@ export function SettingsPage() {
                 void resetProgramProgress();
               }
             }}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3.5 py-2 text-[11px] font-medium text-[var(--muted)] hover:text-white"
+            className="gymzo-chip-btn inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[11px] font-medium"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>بازنشانی تاریخچه</span>
@@ -392,11 +452,11 @@ export function SettingsPage() {
 
       {/* iPhone / Android PWA Install Tip */}
       <section className="glass-card-soft flex items-start gap-3 p-4 text-xs leading-relaxed text-[var(--text-2)]">
-        <Smartphone className="mt-0.5 h-5 w-5 shrink-0 text-[var(--accent)]" />
+        <Smartphone className="mt-0.5 h-5 w-5 shrink-0 text-[var(--accent-text)]" />
         <div>
-          <div className="font-bold text-white">نصب روی گوشی (مخصوصاً آیفون)</div>
+          <div className="font-bold text-[var(--text)]">نصب روی گوشی (مخصوصاً آیفون)</div>
           <p className="mt-1 text-[11.5px] text-[var(--muted)]">
-            در Safari آیفون دکمه‌ی Share را بزنید و گزینه‌ی «Add to Home Screen» را انتخاب کنید تا Gymzo تمام‌صفحه، سریع و با ماندگاری خیلی بهتر ویدیوهای آفلاین اجرا شود.
+            در Safari آیفون دکمه‌ی Share را بزنید و گزینه‌ی «Add to Home Screen» را انتخاب کنید تا GymZo تمام‌صفحه، سریع و با ماندگاری خیلی بهتر ویدیوهای آفلاین اجرا شود.
           </p>
         </div>
       </section>

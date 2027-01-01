@@ -28,34 +28,49 @@
   font-display: swap;
 }
 
-:root {
+:root,
+[data-theme="dark"] {
   color-scheme: dark;
 
   --font-sans: "Dana", system-ui, -apple-system, sans-serif;
   --k-font-sans: var(--font-sans);
 
-  /* Obsidian Glass Core Palette */
+  /* Obsidian Glass Dark Palette (Default) */
   --bg: #070807;
   --bg-elevated: #0e100d;
-  --surface: rgba(20, 22, 19, 0.72);
+  --surface-grad-a: rgba(28, 31, 26, 0.78);
+  --surface-grad-b: rgba(16, 18, 15, 0.82);
+  --surface-soft: rgba(255, 255, 255, 0.04);
   --surface-solid: #141613;
-  --surface-2: rgba(30, 33, 28, 0.76);
-  --surface-hover: rgba(255, 255, 255, 0.06);
+  --surface-input: rgba(255, 255, 255, 0.055);
+  --surface-input-deep: rgba(0, 0, 0, 0.34);
+  --surface-nav: rgba(15, 17, 14, 0.80);
+  --surface-sheet-a: rgba(24, 27, 22, 0.95);
+  --surface-sheet-b: rgba(11, 13, 10, 0.98);
+  --surface-hover: rgba(255, 255, 255, 0.08);
+  --ring-track: rgba(255, 255, 255, 0.11);
+  --bar-muted: rgba(255, 255, 255, 0.18);
+  --backdrop-bg: rgba(0, 0, 0, 0.72);
 
   --line: rgba(255, 255, 255, 0.085);
   --line-strong: rgba(255, 255, 255, 0.16);
+  --glass-highlight: rgba(255, 255, 255, 0.085);
+  --nav-cutout: #070807;
+  --card-shadow: 0 18px 40px -26px rgba(0, 0, 0, 0.88);
+  --nav-shadow: 0 22px 48px -18px rgba(0, 0, 0, 0.92);
 
   --text: #f6f8f4;
   --text-2: #c9cec4;
   --muted: #8b9286;
   --muted-2: #62695e;
 
-  /* Dynamic User-Customizable Accent (default Electric Lime) */
+  /* Dynamic Accent (default Electric Lime) */
   --accent: #c8f135;
   --accent-rgb: 200 241 53;
+  --accent-text: #c8f135;
   --accent-soft: rgb(200 241 53 / 0.14);
   --accent-soft-strong: rgb(200 241 53 / 0.24);
-  --accent-border: rgb(200 241 53 / 0.34);
+  --accent-border: rgb(200 241 53 / 0.36);
   --accent-glow: rgb(200 241 53 / 0.32);
   --on-accent: #090b07;
 
@@ -64,10 +79,15 @@
   --danger-soft: rgba(255, 91, 91, 0.14);
   --warning: #f5b942;
   --warning-soft: rgba(245, 185, 66, 0.14);
+  --warning-text: #ffd77d;
+  --warning-border: rgba(245, 185, 66, 0.28);
   --info: #4cc9f0;
   --info-soft: rgba(76, 201, 240, 0.14);
 
-  /* Kashi dark surface overrides (outside @layer kashi so they win cleanly) */
+  --orb-opacity-1: 0.22;
+  --orb-opacity-2: 0.16;
+
+  /* Kashi dark tokens */
   --k-bg-primary: #0f110e;
   --k-bg-secondary: #151814;
   --k-bg-tertiary: #1c201a;
@@ -78,16 +98,75 @@
   --k-text-tertiary: #8b9286;
   --k-border-primary: rgba(255, 255, 255, 0.12);
   --k-border-secondary: rgba(255, 255, 255, 0.07);
-  --k-brand-400: var(--accent);
+  --k-brand-400: var(--accent-text);
   --k-brand-500: var(--accent);
-  --k-brand-600: var(--accent);
+  --k-brand-600: var(--accent-text);
   --k-bg-brand: var(--accent);
   --k-text-on-brand: var(--on-accent);
-  --k-text-brand: var(--accent);
+  --k-text-brand: var(--accent-text);
   --k-bg-brand-subtle: var(--accent-soft);
   --k-border-brand: var(--accent-border);
   --k-radius-lg: 18px;
   --k-radius-xl: 24px;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Frosted Light Glass Palette (High-Contrast Athletic Editorial) */
+  --bg: #f3f5f0;
+  --bg-elevated: #ffffff;
+  --surface-grad-a: rgba(255, 255, 255, 0.86);
+  --surface-grad-b: rgba(248, 250, 245, 0.80);
+  --surface-soft: rgba(16, 20, 15, 0.035);
+  --surface-solid: #ffffff;
+  --surface-input: rgba(16, 20, 15, 0.045);
+  --surface-input-deep: rgba(255, 255, 255, 0.92);
+  --surface-nav: rgba(255, 255, 255, 0.82);
+  --surface-sheet-a: rgba(255, 255, 255, 0.96);
+  --surface-sheet-b: rgba(243, 245, 240, 0.98);
+  --surface-hover: rgba(16, 20, 15, 0.06);
+  --ring-track: rgba(16, 20, 15, 0.09);
+  --bar-muted: rgba(16, 20, 15, 0.14);
+  --backdrop-bg: rgba(16, 22, 14, 0.36);
+
+  --line: rgba(16, 20, 15, 0.085);
+  --line-strong: rgba(16, 20, 15, 0.16);
+  --glass-highlight: rgba(255, 255, 255, 0.92);
+  --nav-cutout: #f3f5f0;
+  --card-shadow: 0 12px 30px -18px rgba(16, 24, 14, 0.16), 0 2px 6px -2px rgba(16, 24, 14, 0.06);
+  --nav-shadow: 0 18px 40px -16px rgba(16, 24, 14, 0.22), 0 4px 12px -4px rgba(16, 24, 14, 0.08);
+
+  --text: #10140f;
+  --text-2: #313a2f;
+  --muted: #5a6458;
+  --muted-2: #808a7e;
+
+  /* Semantic tuned for light readability */
+  --danger: #d92d20;
+  --danger-soft: rgba(217, 45, 32, 0.10);
+  --warning: #b56c00;
+  --warning-soft: rgba(245, 166, 35, 0.16);
+  --warning-text: #7a4600;
+  --warning-border: rgba(181, 108, 0, 0.28);
+  --info: #026aa2;
+  --info-soft: rgba(2, 106, 162, 0.10);
+
+  --orb-opacity-1: 0.26;
+  --orb-opacity-2: 0.18;
+
+  /* Kashi light tokens */
+  --k-bg-primary: #ffffff;
+  --k-bg-secondary: #f4f6f1;
+  --k-bg-tertiary: #e9ede4;
+  --k-bg-elevated: #ffffff;
+  --k-bg-hover: rgba(16, 20, 15, 0.05);
+  --k-text-primary: #10140f;
+  --k-text-secondary: #313a2f;
+  --k-text-tertiary: #5a6458;
+  --k-border-primary: rgba(16, 20, 15, 0.14);
+  --k-border-secondary: rgba(16, 20, 15, 0.08);
+  --k-text-error: #d92d20;
 }
 
 @theme inline {
@@ -109,6 +188,7 @@ html {
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
   overscroll-behavior-y: none;
+  transition: background-color 280ms ease, color 220ms ease;
 }
 
 body {
@@ -120,6 +200,7 @@ body {
   line-height: 1.6;
   overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
+  transition: background-color 280ms ease, color 220ms ease;
 }
 
 #root {
@@ -177,58 +258,95 @@ input[type="password"] {
   font-feature-settings: "ss02" 0, "ss03";
 }
 
-/* Obsidian Glass Surfaces */
+/* Theme-adaptive Glass Surfaces */
 .glass-card {
   background: linear-gradient(
     145deg,
-    rgba(28, 31, 26, 0.78) 0%,
-    rgba(16, 18, 15, 0.82) 100%
+    var(--surface-grad-a) 0%,
+    var(--surface-grad-b) 100%
   );
   border: 1px solid var(--line);
   border-radius: 26px;
-  backdrop-filter: blur(22px) saturate(150%);
-  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  backdrop-filter: blur(22px) saturate(155%);
+  -webkit-backdrop-filter: blur(22px) saturate(155%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 18px 40px -26px rgba(0, 0, 0, 0.88);
+    inset 0 1px 0 var(--glass-highlight),
+    var(--card-shadow);
+  transition: background 280ms ease, border-color 220ms ease, box-shadow 260ms ease;
 }
 
 .glass-card-soft {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.075);
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
   border-radius: 20px;
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+  transition: background 280ms ease, border-color 220ms ease;
 }
 
 .glass-nav {
-  background: rgba(15, 17, 14, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: var(--surface-nav);
+  border: 1px solid var(--line-strong);
   backdrop-filter: blur(28px) saturate(180%);
   -webkit-backdrop-filter: blur(28px) saturate(180%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 22px 48px -18px rgba(0, 0, 0, 0.92);
+    inset 0 1px 0 var(--glass-highlight),
+    var(--nav-shadow);
+  transition: background 280ms ease, border-color 220ms ease, box-shadow 260ms ease;
 }
 
 .glass-sheet {
   background: linear-gradient(
     180deg,
-    rgba(24, 27, 22, 0.94) 0%,
-    rgba(11, 13, 10, 0.98) 100%
+    var(--surface-sheet-a) 0%,
+    var(--surface-sheet-b) 100%
   );
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  border-top: 1px solid var(--line-strong);
   backdrop-filter: blur(32px) saturate(170%);
   -webkit-backdrop-filter: blur(32px) saturate(170%);
-  box-shadow: 0 -24px 64px -20px rgba(0, 0, 0, 0.95);
+  box-shadow: 0 -24px 64px -20px rgba(0, 0, 0, 0.35);
+}
+
+.gymzo-input {
+  background: var(--surface-input);
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+  transition: border-color 180ms ease, background-color 220ms ease;
+}
+
+.gymzo-input::placeholder {
+  color: var(--muted-2);
+}
+
+.gymzo-input:focus {
+  border-color: var(--accent-text);
+  outline: none;
+}
+
+.gymzo-select {
+  background: var(--surface-solid);
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+}
+
+.gymzo-chip-btn {
+  background: var(--surface-input);
+  border: 1px solid var(--line);
+  color: var(--text-2);
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, transform 140ms ease;
+}
+
+.gymzo-chip-btn:hover {
+  background: var(--surface-hover);
+  color: var(--text);
 }
 
 .accent-hero-card {
   background: linear-gradient(
     135deg,
     var(--accent) 0%,
-    color-mix(in srgb, var(--accent) 82%, #76b800) 100%
+    color-mix(in srgb, var(--accent) 84%, #6ba800) 100%
   );
   color: var(--on-accent);
   border-radius: 28px;
@@ -258,8 +376,8 @@ input[type="password"] {
   position: absolute;
   border-radius: 9999px;
   filter: blur(95px);
-  opacity: 0.22;
   will-change: transform;
+  transition: background 380ms ease, opacity 320ms ease;
 }
 
 .ambient-orb--primary {
@@ -268,6 +386,7 @@ input[type="password"] {
   top: -110px;
   inset-inline-start: -90px;
   background: var(--accent);
+  opacity: var(--orb-opacity-1);
   animation: drift-slow 18s ease-in-out infinite alternate;
 }
 
@@ -277,7 +396,7 @@ input[type="password"] {
   bottom: 60px;
   inset-inline-end: -100px;
   background: color-mix(in srgb, var(--accent) 55%, #123c2d);
-  opacity: 0.16;
+  opacity: var(--orb-opacity-2);
   animation: drift-slow-rev 22s ease-in-out infinite alternate;
 }
 
@@ -351,7 +470,7 @@ input[type="range"].gymzo-range::-moz-range-thumb {
   box-shadow: 0 0 12px var(--accent-glow);
 }
 
-/* Kashi Calendar glassy obsidian refinement */
+/* Kashi Calendar glassy theme-aware refinement */
 .gymzo-kashi-calendar .k-calendar {
   width: 100%;
   inline-size: 100%;
@@ -372,8 +491,9 @@ input[type="range"].gymzo-range::-moz-range-thumb {
   appearance: none;
   background-image: none;
   padding-inline: 0.75rem;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--line);
+  background-color: var(--surface-input);
+  color: var(--text);
 }
 
 .gymzo-kashi-calendar .k-calendar__header button[aria-label="ماه قبل"] svg {
@@ -394,7 +514,7 @@ input[type="range"].gymzo-range::-moz-range-thumb {
 
 .gymzo-kashi-calendar .k-calendar__day[aria-current="date"]:not(:where([aria-selected="true"] > *)) {
   border: 1px solid var(--accent-border);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .gymzo-kashi-calendar .k-calendar__day:hover {
@@ -407,9 +527,9 @@ a {
   touch-action: manipulation;
 }
 
-/* Subtle slim scrollbar for desktop */
+/* Subtle slim scrollbar */
 * {
-  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+  scrollbar-color: var(--line-strong) transparent;
   scrollbar-width: thin;
 }
 

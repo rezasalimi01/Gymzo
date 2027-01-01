@@ -21,6 +21,7 @@ export interface Exercise {
   sets: number;
   repsText: string;
   isTimed?: boolean;
+  durationSeconds?: number;
   isUnilateral?: boolean;
   intensity?: string;
   restText?: string;
@@ -94,9 +95,13 @@ export interface UserProfile {
   updatedAt: string;
 }
 
+export type ColorMode = 'dark' | 'light';
+
 export interface AppSettings {
   accentHex: string;
+  colorMode: ColorMode;
   autoStartRestTimer: boolean;
+  autoStartExerciseTimer: boolean;
   soundEnabled: boolean;
   vibrationEnabled: boolean;
 }
@@ -120,8 +125,9 @@ export interface StoredAppData {
 }
 
 export interface BackupPayload {
-  app: 'Gymzo';
+  app: 'GymZo' | 'Gymzo';
   schemaVersion: number;
   exportedAt: string;
+  exportedAtJalali?: string;
   data: StoredAppData;
 }

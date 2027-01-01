@@ -29,10 +29,10 @@ export function BottomNav() {
 
   return (
     <>
-      {/* Mobile floating pill bar inspired by reference screenshot */}
+      {/* Mobile floating pill bar */}
       <nav
         aria-label="ناوبری اصلی موبایل"
-        className="fixed inset-x-0 bottom-0 z-30 flex justify-center px-3 lg:hidden pointer-events-none"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center px-3 lg:hidden"
         style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 14px)' }}
       >
         <div className="glass-nav pointer-events-auto relative flex w-full max-w-[400px] items-center justify-between gap-1 rounded-[34px] px-2 py-2">
@@ -55,12 +55,15 @@ export function BottomNav() {
                     layoutId="mobile-nav-pill"
                     transition={{ type: 'spring', stiffness: 400, damping: 32 }}
                     className="absolute inset-0 rounded-full"
-                    style={{ background: 'var(--accent-soft-strong)', border: '1px solid var(--accent-border)' }}
+                    style={{
+                      background: 'var(--accent-soft-strong)',
+                      border: '1px solid var(--accent-border)',
+                    }}
                   />
                 )}
                 <Icon
                   className="relative z-10 h-5 w-5"
-                  style={{ color: active ? 'var(--accent)' : 'var(--muted)' }}
+                  style={{ color: active ? 'var(--accent-text)' : 'var(--muted)' }}
                 />
                 <span
                   className="relative z-10 text-[10.5px] font-medium"
@@ -72,14 +75,15 @@ export function BottomNav() {
             );
           })}
 
-          {/* Elevated center action button for active Workout / Gym Mode */}
+          {/* Elevated center action button */}
           <motion.button
             type="button"
             onClick={goWorkout}
             aria-label="شروع تمرین امروز"
             whileTap={{ scale: 0.92 }}
-            className="accent-glow-btn relative mx-1 -mt-7 flex h-15 w-15 shrink-0 items-center justify-center rounded-full border-4 border-[#070807] transition-transform"
+            className="accent-glow-btn relative mx-1 -mt-7 flex h-15 w-15 shrink-0 items-center justify-center rounded-full border-4 transition-transform"
             style={{
+              borderColor: 'var(--nav-cutout)',
               transform: isWorkoutRoute ? 'scale(1.06)' : 'scale(1)',
             }}
           >
@@ -102,12 +106,15 @@ export function BottomNav() {
                     layoutId="mobile-nav-pill"
                     transition={{ type: 'spring', stiffness: 400, damping: 32 }}
                     className="absolute inset-0 rounded-full"
-                    style={{ background: 'var(--accent-soft-strong)', border: '1px solid var(--accent-border)' }}
+                    style={{
+                      background: 'var(--accent-soft-strong)',
+                      border: '1px solid var(--accent-border)',
+                    }}
                   />
                 )}
                 <Icon
                   className="relative z-10 h-5 w-5"
-                  style={{ color: active ? 'var(--accent)' : 'var(--muted)' }}
+                  style={{ color: active ? 'var(--accent-text)' : 'var(--muted)' }}
                 />
                 <span
                   className="relative z-10 text-[10.5px] font-medium"
@@ -126,13 +133,11 @@ export function BottomNav() {
         <div className="glass-card flex h-full flex-col justify-between p-4">
           <div>
             <div className="mb-6 flex items-center gap-3 px-2">
-              <div
-                className="accent-glow-btn flex h-11 w-11 items-center justify-center rounded-2xl"
-              >
+              <div className="accent-glow-btn flex h-11 w-11 items-center justify-center rounded-2xl">
                 <Dumbbell className="h-5 w-5 stroke-[2.4]" />
               </div>
               <div className="min-w-0">
-                <div className="text-lg font-bold tracking-tight text-white">Gymzo</div>
+                <div className="text-lg font-bold tracking-tight text-[var(--text)]">GymZo</div>
                 <div className="text-xs text-[var(--muted)]">همراه آفلاین باشگاه</div>
               </div>
             </div>
@@ -141,7 +146,7 @@ export function BottomNav() {
               type="button"
               onClick={goWorkout}
               className={`accent-glow-btn mb-4 flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-bold transition active:scale-[0.98] ${
-                isWorkoutRoute ? 'ring-2 ring-white/30' : ''
+                isWorkoutRoute ? 'ring-2 ring-[var(--accent-border)]' : ''
               }`}
             >
               <Dumbbell className="h-4 w-4 stroke-[2.4]" />
@@ -162,7 +167,7 @@ export function BottomNav() {
                     to={item.to}
                     className="relative flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-medium transition-colors"
                     style={{
-                      color: active ? 'var(--accent)' : 'var(--text-2)',
+                      color: active ? 'var(--accent-text)' : 'var(--text-2)',
                     }}
                   >
                     {active && (
@@ -187,7 +192,7 @@ export function BottomNav() {
           <div className="glass-card-soft p-3 text-xs text-[var(--muted)]">
             <div className="flex items-center justify-between">
               <span>حالت ذخیره‌سازی</span>
-              <span className="inline-flex items-center gap-1.5 font-medium text-[var(--accent)]">
+              <span className="inline-flex items-center gap-1.5 font-bold text-[var(--accent-text)]">
                 <span className="h-2 w-2 rounded-full bg-[var(--accent)]" />
                 آفلاین
               </span>

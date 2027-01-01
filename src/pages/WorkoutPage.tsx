@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   ChevronDown,
   Clock,
+  Flame,
   Play,
   ShieldAlert,
   Timer,
@@ -14,6 +15,7 @@ import {
 import { useApp } from '../context/AppContext';
 import type { Exercise } from '../types/gym';
 import { ActivityRing } from '../components/ui/ActivityRing';
+import { formatSecondsClock } from '../lib/jalali';
 
 export function WorkoutPage() {
   const { dayId } = useParams<{ dayId: string }>();
@@ -26,6 +28,7 @@ export function WorkoutPage() {
     updateSetField,
     finishSession,
     startRestTimer,
+    startExerciseTimer,
     openVideoForExercise,
   } = useApp();
 
@@ -38,7 +41,6 @@ export function WorkoutPage() {
     () => currentDay.exercises.find((e) => e.sectionCategory === 'main')?.id ?? currentDay.exercises[0]?.id ?? null,
   );
 
-  // Group exercises cleanly by sectionTitle while keeping exact order
   const sections = useMemo(() => {
     const map = new Map<string, Exercise[]>();
     for (const ex of currentDay.exercises) {
@@ -75,15 +77,13 @@ export function WorkoutPage() {
               }}
               className="relative shrink-0 rounded-full border px-4 py-2 text-xs font-bold transition active:scale-95"
               style={{
-                background: active ? 'var(--accent)' : 'rgba(255,255,255,0.05)',
-                borderColor: active ? 'var(--accent)' : 'rgba(255,255,255,0.1)',
+                background: active ? 'var(--accent)' : 'var(--surface-input)',
+                borderColor: active ? 'var(--accent)' : 'var(--line)',
                 color: active ? 'var(--on-accent)' : 'var(--text-2)',
               }}
             >
               <span className="num inline-flex items-center gap-1.5">
-                {dSess?.completed && (
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                )}
+                {dSess?.completed && <CheckCircle2 className="h-3.5 w-3.5" />}
                 روز {d.dayNumber}
               </span>
             </button>
@@ -94,7 +94,10 @@ export function WorkoutPage() {
       {/* Day Header Card */}
       <section className="glass-card flex items-center justify-between gap-4 p-5">
         <div className="min-w-0">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--accent)]">
+          <div
+            className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold"
+            style={{ background: 'var(--accent-soft)', color: 'var(--accent-text)' }}
+          >
             <span className="num">روز {currentDay.dayNumber} از ۷</span>
             {currentDay.estimatedMinutes > 0 && (
               <>
@@ -104,14 +107,14 @@ export function WorkoutPage() {
               </>
             )}
           </div>
-          <h1 className="mt-2 truncate text-xl font-bold text-white">
+          <h1 className="mt-2 truncate text-xl font-bold text-[var(--text)]">
             {currentDay.title}
           </h1>
           <p className="mt-0.5 text-xs text-[var(--muted)]">{currentDay.focus}</p>
         </div>
 
         <ActivityRing percent={pct} size={68} strokeWidth={6}>
-          <span className="num text-xs font-bold text-white">{pct}٪</span>
+          <span className="num text-xs font-bold text-[var(--text)]">{pct}٪</span>
         </ActivityRing>
       </section>
 
@@ -120,7 +123,7 @@ export function WorkoutPage() {
         {sections.map(([sectionTitle, exercises]) => (
           <section key={sectionTitle} className="space-y-2.5">
             <div className="flex items-center justify-between px-1">
-              <h2 className="text-xs font-bold text-[var(--accent)]">
+              <h2 className="text-xs font-bold text-[var(--accent-text)]">
                 {sectionTitle}
               </h2>
               <span className="num text-[11px] text-[var(--muted)]">
@@ -145,7 +148,7 @@ export function WorkoutPage() {
                       borderColor: allDone
                         ? 'var(--accent-border)'
                         : isExpanded
-                          ? 'rgba(255,255,255,0.16)'
+                          ? 'var(--line-strong)'
                           : 'var(--line)',
                     }}
                   >
@@ -153,7 +156,10 @@ export function WorkoutPage() {
                     <div className="flex items-center justify-between gap-2 p-3.5">
                       <button
                         type="button"
-                        onClick={() => setExpandedId(isExpanded ? null : ex.id)}
+                        onClick={() => {
+                          const willExpand = !isExpanded;
+                          setExpandedId(willExpand ? ex.id : null);
+                        }}
                         className="flex min-w-0 flex-1 items-center gap-3 text-start"
                       >
                         <div
@@ -163,11 +169,11 @@ export function WorkoutPage() {
                               ? 'var(--accent)'
                               : doneSets > 0
                                 ? 'var(--accent-soft-strong)'
-                                : 'rgba(255,255,255,0.06)',
+                                : 'var(--surface-input)',
                             color: allDone
                               ? 'var(--on-accent)'
                               : doneSets > 0
-                                ? 'var(--accent)'
+                                ? 'var(--accent-text)'
                                 : 'var(--text-2)',
                           }}
                         >
@@ -180,7 +186,7 @@ export function WorkoutPage() {
 
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5">
-                            <span className="truncate text-sm font-bold text-white">
+                            <span className="truncate text-sm font-bold text-[var(--text)]">
                               {ex.name}
                             </span>
                             {ex.isKneeSafetyNote && (
@@ -205,9 +211,9 @@ export function WorkoutPage() {
                           aria-label={`باز کردن ویدیوی ${ex.name}`}
                           className="inline-flex h-9 items-center gap-1 rounded-full border px-2.5 text-[11px] font-bold transition active:scale-90"
                           style={{
-                            background: hasLocalVideo ? 'var(--accent-soft-strong)' : 'rgba(255,255,255,0.05)',
-                            borderColor: hasLocalVideo ? 'var(--accent-border)' : 'rgba(255,255,255,0.1)',
-                            color: hasLocalVideo ? 'var(--accent)' : 'var(--text-2)',
+                            background: hasLocalVideo ? 'var(--accent-soft-strong)' : 'var(--surface-input)',
+                            borderColor: hasLocalVideo ? 'var(--accent-border)' : 'var(--line)',
+                            color: hasLocalVideo ? 'var(--accent-text)' : 'var(--text-2)',
                           }}
                         >
                           {hasLocalVideo ? (
@@ -223,7 +229,7 @@ export function WorkoutPage() {
                           type="button"
                           onClick={() => setExpandedId(isExpanded ? null : ex.id)}
                           aria-label="باز و بسته کردن جزئیات"
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[var(--muted)] transition hover:bg-white/8 hover:text-white"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[var(--muted)] transition hover:bg-[var(--surface-hover)] hover:text-[var(--text)]"
                         >
                           <ChevronDown
                             className={`h-4 w-4 transition-transform duration-200 ${
@@ -234,7 +240,7 @@ export function WorkoutPage() {
                       </div>
                     </div>
 
-                    {/* Expandable Body: Notes + Set Rows */}
+                    {/* Expandable Body */}
                     <AnimatePresence initial={false}>
                       {isExpanded && (
                         <motion.div
@@ -242,18 +248,18 @@ export function WorkoutPage() {
                           animate={{ height: 'auto', opacity: 1 }}
                           exit={{ height: 0, opacity: 0 }}
                           transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                          className="overflow-hidden border-t border-white/8"
+                          className="overflow-hidden border-t border-[var(--line)]"
                         >
                           <div className="space-y-3 p-3.5 pt-3">
                             {(ex.subtitle || ex.alternativeName) && (
                               <div className="flex flex-wrap gap-1.5 text-[11px]">
                                 {ex.subtitle && (
-                                  <span className="rounded-full bg-white/6 px-2.5 py-1 text-[var(--text-2)]">
+                                  <span className="rounded-full bg-[var(--surface-input)] px-2.5 py-1 text-[var(--text-2)]">
                                     {ex.subtitle}
                                   </span>
                                 )}
                                 {ex.alternativeName && (
-                                  <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[var(--accent)]">
+                                  <span className="rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-1 font-medium text-[var(--accent-text)]">
                                     جایگزین: {ex.alternativeName}
                                   </span>
                                 )}
@@ -266,11 +272,11 @@ export function WorkoutPage() {
                                 style={{
                                   background: ex.isKneeSafetyNote
                                     ? 'var(--warning-soft)'
-                                    : 'rgba(255,255,255,0.04)',
+                                    : 'var(--surface-soft)',
                                   border: ex.isKneeSafetyNote
-                                    ? '1px solid rgba(245,185,66,0.28)'
-                                    : '1px solid rgba(255,255,255,0.06)',
-                                  color: ex.isKneeSafetyNote ? '#ffd77d' : 'var(--text-2)',
+                                    ? '1px solid var(--warning-border)'
+                                    : '1px solid var(--line)',
+                                  color: ex.isKneeSafetyNote ? 'var(--warning-text)' : 'var(--text-2)',
                                 }}
                               >
                                 {ex.isKneeSafetyNote && (
@@ -280,17 +286,32 @@ export function WorkoutPage() {
                               </div>
                             )}
 
-                            {/* Rest timer quick launch */}
-                            {ex.restSeconds && (
-                              <button
-                                type="button"
-                                onClick={() => startRestTimer(ex.restSeconds!, ex.name)}
-                                className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/6 px-3 py-1.5 text-[11px] font-medium text-[var(--text-2)] transition active:scale-95 hover:bg-white/12 hover:text-white"
-                              >
-                                <Timer className="h-3.5 w-3.5 text-[var(--accent)]" />
-                                <span className="num">شروع تایمر استراحت ({ex.restText})</span>
-                              </button>
-                            )}
+                            {/* Quick Timer Buttons */}
+                            <div className="flex flex-wrap items-center gap-2">
+                              {ex.isTimed && ex.durationSeconds && (
+                                <motion.button
+                                  type="button"
+                                  whileTap={{ scale: 0.94 }}
+                                  onClick={() => startExerciseTimer(ex)}
+                                  className="accent-glow-btn inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-bold transition"
+                                >
+                                  <Flame className="h-3.5 w-3.5" />
+                                  <span className="num">
+                                    شروع تایمر حرکت ({formatSecondsClock(ex.durationSeconds)})
+                                  </span>
+                                </motion.button>
+                              )}
+                              {ex.restSeconds && (
+                                <button
+                                  type="button"
+                                  onClick={() => startRestTimer(ex.restSeconds!, ex.name, 'rest')}
+                                  className="gymzo-chip-btn inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-medium active:scale-95"
+                                >
+                                  <Timer className="h-3.5 w-3.5 text-[var(--accent-text)]" />
+                                  <span className="num">استراحت ({ex.restText})</span>
+                                </button>
+                              )}
+                            </div>
 
                             {/* Set-by-set tracking rows */}
                             <div className="space-y-2">
@@ -298,9 +319,9 @@ export function WorkoutPage() {
                                 <span className="text-center">ست</span>
                                 {!ex.isTimed && <span>وزنه (kg)</span>}
                                 <span className={ex.isTimed ? 'col-span-2' : ''}>
-                                  {ex.isTimed ? 'زمان / توضیح' : 'تکرار واقعی'}
+                                  {ex.isTimed ? 'مدت / یادداشت' : 'تکرار واقعی'}
                                 </span>
-                                <span className="text-center">تیک</span>
+                                <span className="text-center">{ex.isTimed ? 'تایمر' : 'تیک'}</span>
                               </div>
 
                               {Array.from({ length: ex.sets }, (_, idx) => {
@@ -312,10 +333,10 @@ export function WorkoutPage() {
                                     style={{
                                       background: setLog.completed
                                         ? 'var(--accent-soft)'
-                                        : 'rgba(255,255,255,0.03)',
+                                        : 'var(--surface-soft)',
                                       borderColor: setLog.completed
                                         ? 'var(--accent-border)'
-                                        : 'rgba(255,255,255,0.07)',
+                                        : 'var(--line)',
                                     }}
                                   >
                                     <span className="num text-center text-xs font-bold text-[var(--text-2)]">
@@ -331,7 +352,8 @@ export function WorkoutPage() {
                                         onChange={(e) =>
                                           updateSetField(todayIso, currentDay.id, ex, idx, 'weightKg', e.target.value)
                                         }
-                                        className="num min-w-0 rounded-xl border border-white/8 bg-black/30 px-2.5 py-2 text-center text-base text-white placeholder:text-[var(--muted-2)] focus:border-[var(--accent)] focus:outline-none sm:text-xs"
+                                        className="gymzo-input num min-w-0 rounded-xl px-2.5 py-2 text-center text-base sm:text-xs"
+                                        style={{ background: 'var(--surface-input-deep)' }}
                                       />
                                     )}
 
@@ -343,25 +365,42 @@ export function WorkoutPage() {
                                       onChange={(e) =>
                                         updateSetField(todayIso, currentDay.id, ex, idx, 'reps', e.target.value)
                                       }
-                                      className={`num min-w-0 rounded-xl border border-white/8 bg-black/30 px-2.5 py-2 text-center text-base text-white placeholder:text-[var(--muted-2)] focus:border-[var(--accent)] focus:outline-none sm:text-xs ${
+                                      className={`gymzo-input num min-w-0 rounded-xl px-2.5 py-2 text-center text-base sm:text-xs ${
                                         ex.isTimed ? 'col-span-2' : ''
                                       }`}
+                                      style={{ background: 'var(--surface-input-deep)' }}
                                     />
 
                                     <motion.button
                                       type="button"
                                       whileTap={{ scale: 0.85 }}
-                                      onClick={() => toggleSetComplete(todayIso, currentDay.id, ex, idx)}
-                                      aria-label={`تکمیل ست ${idx + 1}`}
+                                      onClick={() => {
+                                        if (
+                                          ex.isTimed &&
+                                          ex.durationSeconds &&
+                                          !setLog.completed &&
+                                          (data.settings.autoStartExerciseTimer ?? true)
+                                        ) {
+                                          startExerciseTimer(ex);
+                                        }
+                                        toggleSetComplete(todayIso, currentDay.id, ex, idx);
+                                      }}
+                                      aria-label={ex.isTimed ? `شروع و ثبت ست ${idx + 1}` : `تکمیل ست ${idx + 1}`}
                                       className="mx-auto flex h-9 w-9 items-center justify-center rounded-xl transition-colors"
                                       style={{
                                         background: setLog.completed
                                           ? 'var(--accent)'
-                                          : 'rgba(255,255,255,0.08)',
-                                        color: setLog.completed ? 'var(--on-accent)' : 'var(--muted)',
+                                          : 'var(--surface-hover)',
+                                        color: setLog.completed ? 'var(--on-accent)' : 'var(--text-2)',
                                       }}
                                     >
-                                      <Check className="h-4.5 w-4.5 stroke-[2.8]" />
+                                      {setLog.completed ? (
+                                        <Check className="h-4.5 w-4.5 stroke-[2.8]" />
+                                      ) : ex.isTimed ? (
+                                        <Play className="ms-0.5 h-3.5 w-3.5 fill-current" />
+                                      ) : (
+                                        <Check className="h-4.5 w-4.5 stroke-[2.8]" />
+                                      )}
                                     </motion.button>
                                   </div>
                                 );
